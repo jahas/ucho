@@ -1,0 +1,249 @@
+import { CATEGORIES, createExercise } from './theory.js';
+
+const SESSION_LENGTH = 10;
+const LETTERS = ['A', 'B', 'C', 'D'];
+const state = {
+  category: 'progressions',
+  exercise: null,
+  answered: 0,
+  correct: 0,
+  streak: 0,
+  isAnswered: false,
+  isComplete: false,
+};
+
+const elements = {
+  categoryBadge: document.querySelector('#category-badge'),
+  questionCounter: document.querySelector('#question-counter'),
+  questionTitle: document.querySelector('#question-title'),
+  questionInstruction: document.querySelector('#question-instruction'),
+  audioDescription: document.querySelector('#audio-description'),
+  audioStatus: document.querySelector('#audio-status'),
+  audioPlayer: document.querySelector('#audio-player'),
+  playButton: document.querySelector('#play-button'),
+  answerGrid: document.querySelector('#answer-grid'),
+  feedback: document.querySelector('#feedback'),
+  continueButton: document.querySelector('#continue-button'),
+  progressCount: document.querySelector('#progress-count'),
+  progressFill: document.querySelector('#progress-fill'),
+  progressCaption: document.querySelector('#progress-caption'),
+  scoreValue: document.querySelector('#score-value'),
+  scoreCaption: document.querySelector('#score-caption'),
+  correctStat: document.querySelector('#correct-stat'),
+  streakStat: document.querySelector('#streak-stat'),
+};
+
+let audioContext;
+let activeOscillators = [];
+let playbackTimer;
+let playbackGeneration = 0;
+
+function getCategory(categoryId) {
+  return CATEGORIES.find((category) => category.id === categoryId) ?? CATEGORIES[0];
+}
+
+function renderExercise() {
+  const category = getCategory(state.category);
+  state.exercise = createExercise(state.category);
+  state.isAnswered = false;
+  state.isComplete = false;
+
+  elements.categoryBadge.textContent = category.badge;
+  elements.questionCounter.textContent = `ĆWICZENIE ${String(state.answered + 1).padStart(2, '0')}`;
+  elements.questionTitle.textContent = state.exercise.title;
+  elements.questionInstruction.textContent = state.exercise.instruction;
+  elements.audioDescription.textContent = state.exercise.audioDescription;
+  elements.audioStatus.textContent = 'Możesz odsłuchiwać ponownie';
+  elements.feedback.hidden = true;
+  elements.feedback.classList.remove('is-incorrect');
+  elements.continueButton.hidden = true;
+  elements.continueButton.querySelector('span').textContent = 'Dalej';
+  elements.answerGrid.replaceChildren();
+  stopPlayback();
+
+  state.exercise.options.forEach((option, index) => {
+    const button = document.createElement('button');
+    button.className = 'answer-option';
+    button.type = 'button';
+    button.dataset.answer = option.id;
+    button.setAttribute('aria-label', `${LETTERS[index]}. ${option.label}`);
+
+    const letter = document.createElement('span');
+    letter.className = 'answer-letter';
+    letter.setAttribute('aria-hidden', 'true');
+    letter.textContent = LETTERS[index];
+
+    const label = document.createElement('span');
+    label.textContent = option.label;
+    button.append(letter, label);
+    button.addEventListener('click', () => submitAnswer(option.id));
+    elements.answerGrid.append(button);
+  });
+
+  document.querySelectorAll('.nav-item').forEach((button) => {
+    const active = button.dataset.category === state.category;
+    button.setAttribute('aria-current', String(active));
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const percentage = state.answered === 0 ? 0 : Math.round((state.correct / state.answered) * 100);
+  elements.progressCount.textContent = String(state.answered);
+  elements.progressFill.style.width = `${(state.answered / SESSION_LENGTH) * 100}%`;
+  const progressTrack = document.querySelector('.progress-track');
+  progressTrack.setAttribute('aria-valuenow', String(state.answered));
+  progressTrack.setAttribute('aria-valuetext', `${state.answered} z ${SESSION_LENGTH} ćwiczeń`);
+  elements.progressCaption.textContent = state.answered === SESSION_LENGTH
+    ? 'Świetna robota — cel sesji osiągnięty!'
+    : state.answered > 0
+      ? `Do końca sesji zostało ${SESSION_LENGTH - state.answered} ${state.answered === SESSION_LENGTH - 1 ? 'ćwiczenie' : 'ćwiczeń'}.`
+      : 'Każda odpowiedź przybliża Cię do celu.';
+  elements.scoreValue.textContent = String(state.correct);
+  elements.correctStat.textContent = `${state.correct}/${state.answered}`;
+  elements.streakStat.textContent = String(state.streak);
+  elements.scoreCaption.textContent = state.answered === 0
+    ? 'Jeszcze nie padła żadna odpowiedź.'
+    : `Trafność: ${percentage}% · odpowiedzi: ${state.answered}`;
+}
+
+function submitAnswer(answerId) {
+  if (state.isAnswered) return;
+  playbackGeneration += 1;
+  state.isAnswered = true;
+  state.answered += 1;
+  const isCorrect = answerId === state.exercise.correct.id;
+  const buttons = [...elements.answerGrid.querySelectorAll('.answer-option')];
+
+  buttons.forEach((button) => {
+    button.disabled = true;
+    if (button.dataset.answer === state.exercise.correct.id) button.classList.add('is-correct');
+    else if (button.dataset.answer === answerId) button.classList.add('is-incorrect');
+    else if (!isCorrect) button.classList.add('is-reveal');
+  });
+
+  if (isCorrect) {
+    state.correct += 1;
+    state.streak += 1;
+    elements.feedback.textContent = `Dobrze! ${state.exercise.explanation}`;
+    elements.feedback.classList.remove('is-incorrect');
+  } else {
+    state.streak = 0;
+    elements.feedback.textContent = `Jeszcze nie tym razem. ${state.exercise.explanation}`;
+    elements.feedback.classList.add('is-incorrect');
+  }
+
+  state.isComplete = state.answered >= SESSION_LENGTH;
+  if (state.isComplete) {
+    elements.feedback.textContent += ` Ukończono sesję: ${state.correct}/${SESSION_LENGTH} poprawnych odpowiedzi.`;
+    elements.continueButton.querySelector('span').textContent = 'Nowa sesja';
+  }
+  elements.feedback.hidden = false;
+  elements.continueButton.hidden = false;
+  updateStats();
+}
+
+function stopPlayback() {
+  playbackGeneration += 1;
+  window.clearTimeout(playbackTimer);
+  activeOscillators.forEach((oscillator) => {
+    try { oscillator.stop(); } catch { /* Oscillator may have ended already. */ }
+  });
+  activeOscillators = [];
+  elements.audioPlayer.classList.remove('is-playing');
+  elements.playButton.disabled = false;
+  elements.playButton.querySelector('span').textContent = 'Odtwórz dźwięk';
+}
+
+async function playExercise() {
+  const exercise = state.exercise;
+  const AudioContextConstructor = window.AudioContext ?? window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    elements.audioStatus.textContent = 'Ta przeglądarka nie obsługuje Web Audio.';
+    return;
+  }
+
+  stopPlayback();
+  const generation = playbackGeneration;
+  try {
+    audioContext ??= new AudioContextConstructor();
+    await audioContext.resume();
+  } catch {
+    if (generation !== playbackGeneration || exercise !== state.exercise) return;
+    elements.audioStatus.textContent = 'Nie udało się uruchomić dźwięku. Spróbuj ponownie.';
+    return;
+  }
+  if (generation !== playbackGeneration || exercise !== state.exercise) return;
+
+  const now = audioContext.currentTime + 0.04;
+  let cursor = 0;
+  for (const event of exercise.audio.events) {
+    const duration = event.duration;
+    const startAt = now + cursor;
+    const amplitude = event.notes.length > 1 ? 0.052 : 0.105;
+
+    event.notes.forEach((midi) => {
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(440 * (2 ** ((midi - 69) / 12)), startAt);
+      envelope.gain.setValueAtTime(0, startAt);
+      envelope.gain.linearRampToValueAtTime(amplitude, startAt + 0.025);
+      envelope.gain.setValueAtTime(amplitude, startAt + Math.max(0.03, duration - 0.055));
+      envelope.gain.linearRampToValueAtTime(0, startAt + duration);
+      oscillator.connect(envelope);
+      envelope.connect(audioContext.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + duration + 0.015);
+      activeOscillators.push(oscillator);
+    });
+
+    cursor += duration + event.gap;
+  }
+
+  elements.audioPlayer.classList.add('is-playing');
+  elements.playButton.disabled = true;
+  elements.playButton.querySelector('span').textContent = 'Odtwarzanie…';
+  elements.audioStatus.textContent = 'Słuchaj uważnie';
+  playbackTimer = window.setTimeout(() => {
+    activeOscillators = [];
+    elements.audioPlayer.classList.remove('is-playing');
+    elements.playButton.disabled = false;
+    elements.playButton.querySelector('span').textContent = 'Odtwórz ponownie';
+    elements.audioStatus.textContent = 'Możesz odsłuchiwać ponownie';
+  }, (cursor + 0.12) * 1000);
+}
+
+function startNewSession() {
+  state.answered = 0;
+  state.correct = 0;
+  state.streak = 0;
+  renderExercise();
+}
+
+document.querySelectorAll('.nav-item').forEach((button) => {
+  button.addEventListener('click', () => {
+    state.category = button.dataset.category;
+    if (state.isComplete) {
+      state.answered = 0;
+      state.correct = 0;
+      state.streak = 0;
+    }
+    renderExercise();
+  });
+});
+
+elements.playButton.addEventListener('click', playExercise);
+elements.continueButton.addEventListener('click', () => {
+  if (state.isComplete) startNewSession();
+  else renderExercise();
+});
+document.querySelector('#new-session-button').addEventListener('click', startNewSession);
+document.addEventListener('keydown', (event) => {
+  if (event.code === 'Space' && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+    event.preventDefault();
+    playExercise();
+  }
+});
+
+renderExercise();

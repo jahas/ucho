@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f4ef" />
+    <meta
+      name="description"
+      content="Ćwicz słuch muzyczny: rozpoznawaj akordy, interwały, progresje i tonacje."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Ucho — trening słuchu</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Nawigacja treningu">
+        <a class="brand" href="#main" aria-label="Ucho — strona główna">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path d="M25.8 22.2c0 4.7-3.5 8.2-7.8 8.2-3.4 0-5.9-2.3-5.9-5.4 0-2.1 1.1-3.5 3.1-5.4 1.8-1.7 2.7-2.7 2.7-4.4 0-1.5-1-2.6-2.5-2.6-1.9 0-3.1 1.7-3.1 4.1H8.1c0-5.3 3-8.7 7.6-8.7 4.1 0 6.7 2.7 6.7 6.7 0 3.1-1.6 5-4 7.3-1.4 1.4-1.9 2.1-1.9 3.1 0 .8.6 1.4 1.5 1.4 1.5 0 2.7-1.5 2.7-4.3h5.1Z" fill="currentColor" />
+              <circle cx="27.5" cy="9" r="2.5" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-name">ucho<span>.</span></span>
+        </a>
+
+        <div class="sidebar-section-label">TRENING SŁUCHU</div>
+        <nav class="exercise-nav" aria-label="Rodzaje ćwiczeń">
+          <button class="nav-item" type="button" data-category="progressions" aria-label="Ćwiczenia: progresje" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9 12l3.5 3.5L20 7" /><path d="M15.5 7H20v4.5" /></svg>
+            </span>
+            <span>Progresje</span>
+            <span class="nav-index">01</span>
+          </button>
+          <button class="nav-item" type="button" data-category="chords" aria-label="Ćwiczenia: akordy" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9m7 9V5m7 13v-6" /><circle cx="5" cy="19" r="2" /><circle cx="12" cy="5" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+            </span>
+            <span>Akordy</span>
+            <span class="nav-index">02</span>
+          </button>
+          <button class="nav-item" type="button" data-category="intervals" aria-label="Ćwiczenia: interwały" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9m14 9V5" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="5" r="2" /><path d="M8 7h8m-3-3 3 3-3 3" /></svg>
+            </span>
+            <span>Interwały</span>
+            <span class="nav-index">03</span>
+          </button>
+          <button class="nav-item" type="button" data-category="scales" aria-label="Ćwiczenia: gamy" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 18h2v-3h3v-3h3V9h3V6h3V3h2" /><path d="M4 21h16" /></svg>
+            </span>
+            <span>Gamy</span>
+            <span class="nav-index">04</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="note-spark" aria-hidden="true">✳</span>
+          <p class="sidebar-note-title">Mała wskazówka</p>
+          <p>Najpierw słuchaj całości. Analizę zostaw na drugie podejście.</p>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="avatar" aria-hidden="true">♪</span>
+          <span><strong>Twoje studio</strong><small>Tryb indywidualny</small></span>
+          <span class="online-dot" aria-label="Gotowe do treningu"></span>
+        </div>
+      </aside>
+
+      <main class="main-content" id="main">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>STUDIO</span><span class="breadcrumb-slash">/</span><strong>TRENING SŁUCHU</strong></div>
+          <div class="topbar-actions">
+            <span class="focus-status"><span></span> Twoja przestrzeń do skupienia</span>
+            <button class="new-session-button" id="new-session-button" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 8A6.4 6.4 0 0 0 5.1 5.5L3.7 7" /><path d="M3.7 3.7V7h3.4M3.8 12a6.4 6.4 0 0 0 11.1 2.5l1.4-1.5" /><path d="M16.3 16.3V13h-3.4" /></svg>
+              Nowa sesja
+            </button>
+          </div>
+        </header>
+
+        <section class="welcome-row" aria-labelledby="welcome-title">
+          <div class="welcome-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> SŁUCHAJ · ROZPOZNAWAJ · ROZWIJAJ SIĘ</p>
+            <h1 id="welcome-title">Muzyka zaczyna się<br />od <em>uważnego słuchania.</em></h1>
+            <p class="welcome-description">Krótkie ćwiczenia, które pomogą Ci lepiej rozumieć dźwięki.<br class="desktop-break" /> Wybierz kategorię i sprawdź, co dziś usłyszysz.</p>
+          </div>
+          <div class="session-progress-card">
+            <div class="progress-card-top"><span>POSTĘP SESJI</span><span class="progress-session-label">DZISIEJSZA PRAKTYKA</span></div>
+            <div class="progress-numbers"><strong id="progress-count">0</strong><span>/ 10</span><span class="progress-checkmark" aria-hidden="true">✳</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Postęp sesji" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 z 10 ćwiczeń"><span id="progress-fill"></span></div>
+            <p id="progress-caption">Każda odpowiedź przybliża Cię do celu.</p>
+          </div>
+        </section>
+
+        <div class="training-layout">
+          <section class="exercise-card" aria-labelledby="question-title">
+            <div class="exercise-card-header">
+              <div class="exercise-labels"><span class="category-badge" id="category-badge">PROGRESJE</span><span class="question-counter" id="question-counter">ĆWICZENIE 01</span></div>
+              <span class="sound-wave-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+
+            <div class="question-copy">
+              <h2 id="question-title">Którą progresję akordów słyszysz?</h2>
+              <p id="question-instruction">Posłuchaj przykładu i wybierz właściwą kolejność.</p>
+            </div>
+
+            <div class="audio-player" id="audio-player">
+              <div class="audio-player-main">
+                <div class="audio-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5m4-9v13m4-16v19m4-14v9m4-12v15" /></svg>
+                </div>
+                <div class="audio-description"><span>PRZYKŁAD DŹWIĘKOWY</span><strong id="audio-description">Gotowy do odsłuchu</strong></div>
+                <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="audio-player-controls">
+                <span class="audio-hint" id="audio-status" aria-live="polite">Możesz odsłuchiwać ponownie</span>
+                <button class="play-button" id="play-button" type="button">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
+                  <span>Odtwórz dźwięk</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="answer-heading"><span>TWOJA ODPOWIEDŹ</span><span>Wybierz jedną możliwość</span></div>
+            <div class="answer-grid" id="answer-grid" aria-label="Możliwe odpowiedzi"></div>
+            <div class="feedback" id="feedback" aria-live="polite" hidden></div>
+            <div class="exercise-footer">
+              <span><span class="keyboard-key">SPACE</span> odtwórz dźwięk</span>
+              <button class="continue-button" id="continue-button" type="button" hidden>
+                <span>Dalej</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+              </button>
+            </div>
+          </section>
+
+          <aside class="session-aside" aria-label="Podsumowanie sesji">
+            <section class="score-card">
+              <div class="aside-card-heading"><span>WYNIK SESJI</span><span class="score-icon" aria-hidden="true">↗</span></div>
+              <div class="score-value"><strong id="score-value">0</strong><span>pkt</span></div>
+              <p class="score-caption" id="score-caption">Jeszcze nie padła żadna odpowiedź.</p>
+              <div class="score-divider"></div>
+              <div class="score-stat"><span>Poprawne odpowiedzi</span><strong id="correct-stat">0</strong></div>
+              <div class="score-stat"><span>Seria trafień</span><strong><span id="streak-stat">0</span><span class="streak-flame" aria-hidden="true">↗</span></strong></div>
+            </section>
+
+            <section class="practice-card">
+              <div class="practice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" /><circle cx="12" cy="12" r="7" /></svg></div>
+              <p class="practice-kicker">DOBRA PRAKTYKA</p>
+              <h3>Nie zgaduj.<br />Usłysz odpowiedź.</h3>
+              <p>Spróbuj zanucić dźwięki, zanim wybierzesz odpowiedź. Twoje ucho zapamięta więcej.</p>
+              <span class="practice-decoration" aria-hidden="true">〰</span>
+            </section>
+            <p class="notation-note"><span aria-hidden="true">♪</span> W gamach używamy notacji międzynarodowej: <strong>B</strong> to polskie <strong>H</strong>.</p>
+          </aside>
+        </div>
+
+        <footer class="page-footer"><span>Stworzono z myślą o codziennej praktyce.</span><span>ODROBINA MUZYKI KAŻDEGO DNIA <span aria-hidden="true">✳</span></span></footer>
+      </main>
+    </div>
+  </body>
+</html>
