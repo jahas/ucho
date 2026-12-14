@@ -45,6 +45,52 @@ test('interval exercises offer four distinct choices including the answer', () =
   }
 });
 
+test('interval exercises support rising, falling, and simultaneous notes', () => {
+  const create = (intervalMode) => createExercise('intervals', () => 0.5, { intervalMode });
+  const rising = create('ascending');
+  const falling = create('descending');
+  const harmonic = create('harmonic');
+
+  assert.ok(rising.audio.events[0].notes[0] < rising.audio.events[1].notes[0]);
+  assert.ok(falling.audio.events[0].notes[0] > falling.audio.events[1].notes[0]);
+  assert.equal(harmonic.audio.events.length, 1);
+  assert.equal(harmonic.audio.events[0].notes.length, 2);
+  assert.ok(harmonic.audio.events[0].notes[0] < harmonic.audio.events[0].notes[1]);
+  assert.deepEqual(rising.correct, falling.correct);
+  assert.deepEqual(rising.correct, harmonic.correct);
+  assert.deepEqual(rising.options, falling.options);
+  assert.deepEqual(rising.options, harmonic.options);
+});
+
+test('note-recognition difficulty controls the C-major scale and chromatic targets', () => {
+  const create = (noteMode) => createExercise('note-recognition', () => 0.5, { noteMode });
+  const easy = create('easy');
+  const medium = create('medium');
+  const hard = create('hard');
+  const cMajorPitches = new Set([0, 2, 4, 5, 7, 9, 11]);
+  const chromaticPitches = new Set(Array.from({ length: 12 }, (_, pitch) => pitch));
+
+  assert.equal(easy.audio.events.length, 9);
+  assert.deepEqual(
+    easy.audio.events.slice(0, 8).map((event) => event.notes[0]),
+    [60, 62, 64, 65, 67, 69, 71, 72],
+  );
+  assert.ok(cMajorPitches.has(easy.audio.events[8].notes[0] - 60));
+
+  assert.equal(medium.audio.events.length, 1);
+  assert.ok(cMajorPitches.has(medium.audio.events[0].notes[0] - 60));
+  assert.equal(hard.audio.events.length, 1);
+  assert.ok(chromaticPitches.has(hard.audio.events[0].notes[0] - 60));
+
+  for (const exercise of [easy, medium, hard]) {
+    assert.equal(exercise.options.length, 4);
+    assert.ok(exercise.options.some((option) => option.id === exercise.correct.id));
+  }
+  assert.ok(easy.options.every((option) => cMajorPitches.has(Number(option.id))));
+  assert.ok(medium.options.every((option) => cMajorPitches.has(Number(option.id))));
+  assert.ok(hard.options.every((option) => chromaticPitches.has(Number(option.id))));
+});
+
 test('progressions contain playable triads and chord questions have two answers', () => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const progression = createExercise('progressions');

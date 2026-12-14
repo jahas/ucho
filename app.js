@@ -5,6 +5,8 @@ const SESSION_LENGTH = 10;
 const LETTERS = ['A', 'B', 'C', 'D'];
 const state = {
   category: 'progressions',
+  intervalMode: 'ascending',
+  noteMode: 'easy',
   exercise: null,
   answered: 0,
   correct: 0,
@@ -19,6 +21,8 @@ const elements = {
   questionCounter: document.querySelector('#question-counter'),
   questionTitle: document.querySelector('#question-title'),
   questionInstruction: document.querySelector('#question-instruction'),
+  intervalModes: document.querySelector('#interval-modes'),
+  noteModes: document.querySelector('#note-modes'),
   audioDescription: document.querySelector('#audio-description'),
   audioStatus: document.querySelector('#audio-status'),
   audioPlayer: document.querySelector('#audio-player'),
@@ -83,9 +87,14 @@ function getCategory(categoryId) {
 
 function renderExercise() {
   const category = getCategory(state.category);
-  state.exercise = createExercise(state.category);
+  state.exercise = createExercise(state.category, Math.random, {
+    intervalMode: state.intervalMode,
+    noteMode: state.noteMode,
+  });
   state.isAnswered = false;
   state.isComplete = false;
+  elements.intervalModes.hidden = state.category !== 'intervals';
+  elements.noteModes.hidden = state.category !== 'note-recognition';
 
   elements.categoryBadge.textContent = category.badge;
   elements.questionCounter.textContent = `ĆWICZENIE ${String(state.answered + 1).padStart(2, '0')}`;
@@ -122,6 +131,12 @@ function renderExercise() {
   document.querySelectorAll('.nav-item').forEach((button) => {
     const active = button.dataset.category === state.category;
     button.setAttribute('aria-current', String(active));
+  });
+  document.querySelectorAll('[data-interval-mode]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.intervalMode === state.intervalMode));
+  });
+  document.querySelectorAll('[data-note-mode]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.noteMode === state.noteMode));
   });
   updateStats();
 }
@@ -288,6 +303,20 @@ document.querySelectorAll('.nav-item').forEach((button) => {
   });
 });
 
+document.querySelectorAll('[data-interval-mode]').forEach((button) => {
+  button.addEventListener('click', () => {
+    if (button.dataset.intervalMode === state.intervalMode) return;
+    state.intervalMode = button.dataset.intervalMode;
+    renderExercise();
+  });
+});
+document.querySelectorAll('[data-note-mode]').forEach((button) => {
+  button.addEventListener('click', () => {
+    if (button.dataset.noteMode === state.noteMode) return;
+    state.noteMode = button.dataset.noteMode;
+    renderExercise();
+  });
+});
 elements.cabinetToggle.addEventListener('click', () => {
   stopPlayback();
   state.cabinetEnabled = !state.cabinetEnabled;

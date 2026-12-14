@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f6f4ef" />
     <meta
       name="description"
-      content="Ćwicz słuch muzyczny: rozpoznawaj akordy, interwały, progresje i tonacje."
+      content="Ćwicz słuch muzyczny: rozpoznawaj dźwięki, akordy, interwały, progresje i tonacje."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Ucho — trening słuchu</title>
@@ -49,12 +49,19 @@
             <span>Interwały</span>
             <span class="nav-index">03</span>
           </button>
+          <button class="nav-item" type="button" data-category="note-recognition" aria-label="Ćwiczenia: rozpoznawanie dźwięków" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M10 18V5l10-2v13" /><circle cx="7" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+            </span>
+            <span>Dźwięki</span>
+            <span class="nav-index">04</span>
+          </button>
           <button class="nav-item" type="button" data-category="scales" aria-label="Ćwiczenia: gamy" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 18h2v-3h3v-3h3V9h3V6h3V3h2" /><path d="M4 21h16" /></svg>
             </span>
             <span>Gamy</span>
-            <span class="nav-index">04</span>
+            <span class="nav-index">05</span>
           </button>
         </nav>
 
@@ -107,6 +114,23 @@
             <div class="question-copy">
               <h2 id="question-title">Którą progresję akordów słyszysz?</h2>
               <p id="question-instruction">Posłuchaj przykładu i wybierz właściwą kolejność.</p>
+            </div>
+
+            <div class="interval-modes" id="interval-modes" role="group" aria-label="Sposób odtworzenia interwału" hidden>
+              <span class="interval-modes-label">SPOSÓB ODTWORZENIA</span>
+              <div class="interval-mode-options">
+                <button class="interval-mode-button" type="button" data-interval-mode="ascending" aria-pressed="true">Rosnący</button>
+                <button class="interval-mode-button" type="button" data-interval-mode="descending" aria-pressed="false">Malejący</button>
+                <button class="interval-mode-button" type="button" data-interval-mode="harmonic" aria-pressed="false">Harmoniczny</button>
+              </div>
+            </div>
+            <div class="interval-modes note-modes" id="note-modes" role="group" aria-label="Poziom rozpoznawania dźwięków" hidden>
+              <span class="interval-modes-label">POZIOM ĆWICZENIA</span>
+              <div class="interval-mode-options">
+                <button class="interval-mode-button" type="button" data-note-mode="easy" aria-pressed="true">Prosty</button>
+                <button class="interval-mode-button" type="button" data-note-mode="medium" aria-pressed="false">Średni</button>
+                <button class="interval-mode-button" type="button" data-note-mode="hard" aria-pressed="false">Trudny</button>
+              </div>
             </div>
 
             <div class="audio-player" id="audio-player">

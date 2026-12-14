@@ -11,10 +11,26 @@ export const CATEGORIES = [
   { id: 'progressions', label: 'Progresje', badge: 'PROGRESJE' },
   { id: 'chords', label: 'Akordy', badge: 'AKORDY' },
   { id: 'intervals', label: 'Interwały', badge: 'INTERWAŁY' },
+  { id: 'note-recognition', label: 'Dźwięki', badge: 'DŹWIĘKI' },
   { id: 'scales', label: 'Gamy', badge: 'GAMY' },
 ];
 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+const CHROMATIC_NOTES = [
+  { id: '0', label: 'C', semitones: 0 },
+  { id: '1', label: 'C♯', semitones: 1 },
+  { id: '2', label: 'D', semitones: 2 },
+  { id: '3', label: 'D♯', semitones: 3 },
+  { id: '4', label: 'E', semitones: 4 },
+  { id: '5', label: 'F', semitones: 5 },
+  { id: '6', label: 'F♯', semitones: 6 },
+  { id: '7', label: 'G', semitones: 7 },
+  { id: '8', label: 'G♯', semitones: 8 },
+  { id: '9', label: 'A', semitones: 9 },
+  { id: '10', label: 'A♯', semitones: 10 },
+  { id: '11', label: 'B', semitones: 11 },
+];
+const C_MAJOR_NOTES = [0, 2, 4, 5, 7, 9, 11].map((pitch) => CHROMATIC_NOTES[pitch]);
 const INTERVALS = [
   { id: 'minor-second', label: 'Sekunda mała', semitones: 1 },
   { id: 'major-second', label: 'Sekunda wielka', semitones: 2 },
@@ -90,26 +106,99 @@ function createChordExercise(random) {
   };
 }
 
-function createIntervalExercise(random) {
+function createIntervalExercise(random, presentation = 'ascending') {
   const interval = pick(INTERVALS, random);
   const key = pick(KEYS, random);
   const correct = { id: interval.id, label: interval.label };
   const start = 60 + key.semitones;
+  const lower = start;
+  const higher = start + interval.semitones;
+  const modeLabel = {
+    ascending: 'rosnący',
+    descending: 'malejący',
+    harmonic: 'harmoniczny',
+  }[presentation] ?? 'rosnący';
+  const audioByPresentation = {
+    ascending: {
+      description: 'Dwa dźwięki — od niższego do wyższego',
+      instruction: 'Usłyszysz dwa dźwięki po kolei. Drugi będzie wyższy.',
+      events: [
+        { notes: [lower], duration: 0.48, gap: 0.11 },
+        { notes: [higher], duration: 0.62, gap: 0 },
+      ],
+    },
+    descending: {
+      description: 'Dwa dźwięki — od wyższego do niższego',
+      instruction: 'Usłyszysz dwa dźwięki po kolei. Drugi będzie niższy.',
+      events: [
+        { notes: [higher], duration: 0.48, gap: 0.11 },
+        { notes: [lower], duration: 0.62, gap: 0 },
+      ],
+    },
+    harmonic: {
+      description: 'Dwa dźwięki — równocześnie',
+      instruction: 'Dwa dźwięki zabrzmią jednocześnie. Rozpoznaj odległość między nimi.',
+      events: [{ notes: [lower, higher], duration: 0.9, gap: 0 }],
+    },
+  };
+  const audio = audioByPresentation[presentation] ?? audioByPresentation.ascending;
+  const semitoneEnding = interval.semitones % 10;
+  const semitoneNoun = interval.semitones === 1
+    ? 'półton'
+    : semitoneEnding >= 2 && semitoneEnding <= 4 && !(interval.semitones >= 12 && interval.semitones <= 14)
+      ? 'półtony'
+      : 'półtonów';
 
   return {
     category: 'intervals',
     title: 'Jaki interwał słyszysz?',
-    instruction: 'Dwa dźwięki zabrzmią jeden po drugim. Rozpoznaj odległość między nimi.',
-    audioDescription: 'Dwa dźwięki — jeden interwał',
-    audio: {
-      events: [
-        { notes: [start], duration: 0.48, gap: 0.11 },
-        { notes: [start + interval.semitones], duration: 0.62, gap: 0 },
-      ],
-    },
+    instruction: audio.instruction,
+    audioDescription: audio.description,
+    presentation,
+    audio: { events: audio.events },
     correct,
     options: answerOptions(correct, INTERVALS, random),
-    explanation: `To ${interval.label.toLowerCase()} — dźwięki dzieli ${interval.semitones} ${interval.semitones === 1 ? 'półton' : 'półtony'}.`,
+    explanation: `To ${interval.label.toLowerCase()} w układzie ${modeLabel} — dźwięki dzieli ${interval.semitones} ${semitoneNoun}.`,
+  };
+}
+
+function createNoteRecognitionExercise(random, difficulty = 'easy') {
+  const selectedDifficulty = ['easy', 'medium', 'hard'].includes(difficulty) ? difficulty : 'easy';
+  const candidateNotes = selectedDifficulty === 'hard' ? CHROMATIC_NOTES : C_MAJOR_NOTES;
+  const target = pick(candidateNotes, random);
+  const targetMidi = 60 + target.semitones;
+  const correct = { id: target.id, label: target.label };
+  const isEasy = selectedDifficulty === 'easy';
+  const difficultyLabels = { easy: 'Prosty', medium: 'Średni', hard: 'Trudny' };
+  const scaleEvents = MAJOR_SCALE.map((semitone) => ({
+    notes: [60 + semitone],
+    duration: 0.22,
+    gap: 0.04,
+  }));
+  scaleEvents[scaleEvents.length - 1].gap = 0.35;
+
+  return {
+    category: 'note-recognition',
+    difficulty: selectedDifficulty,
+    title: isEasy ? 'Który dźwięk z gamy C-dur usłyszałeś?' : 'Jaki dźwięk słyszysz?',
+    instruction: isEasy
+      ? 'Najpierw usłyszysz gamę C-dur, potem jeden z jej dźwięków.'
+      : selectedDifficulty === 'medium'
+        ? 'Usłyszysz pojedynczy dźwięk z gamy C-dur.'
+        : 'Usłyszysz pojedynczy dźwięk ze skali chromatycznej.',
+    audioDescription: isEasy
+      ? 'Gama C-dur i pojedynczy dźwięk'
+      : selectedDifficulty === 'medium'
+        ? 'Pojedynczy dźwięk z gamy C-dur'
+        : 'Pojedynczy dźwięk chromatyczny',
+    audio: {
+      events: isEasy
+        ? [...scaleEvents, { notes: [targetMidi], duration: 0.85, gap: 0 }]
+        : [{ notes: [targetMidi], duration: 0.95, gap: 0 }],
+    },
+    correct,
+    options: answerOptions(correct, candidateNotes, random),
+    explanation: `To dźwięk ${target.label}. Poziom: ${difficultyLabels[selectedDifficulty].toLowerCase()}.`,
   };
 }
 
@@ -164,12 +253,14 @@ function createScaleExercise(random) {
   };
 }
 
-export function createExercise(categoryId, random = Math.random) {
+export function createExercise(categoryId, random = Math.random, options = {}) {
   switch (categoryId) {
     case 'chords':
       return createChordExercise(random);
     case 'intervals':
-      return createIntervalExercise(random);
+      return createIntervalExercise(random, options.intervalMode);
+    case 'note-recognition':
+      return createNoteRecognitionExercise(random, options.noteMode);
     case 'scales':
       return createScaleExercise(random);
     case 'progressions':
