@@ -1,6 +1,6 @@
 # Ucho — trening słuchu
 
-Lekka, polskojęzyczna aplikacja do codziennego treningu słuchu muzycznego. Działa w przeglądarce i generuje dźwięk przez Web Audio API — nie wymaga konta, serwera aplikacyjnego ani dodatkowych bibliotek.
+Lekka, polskojęzyczna aplikacja do codziennego treningu słuchu muzycznego. Działa w przeglądarce i generuje dźwięk o charakterze szarpanej struny przez Web Audio API — nie wymaga konta, serwera aplikacyjnego ani dodatkowych bibliotek.
 
 ## Uruchomienie
 

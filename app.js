@@ -1,4 +1,5 @@
 import { CATEGORIES, createExercise } from './theory.js';
+import { createPluckedStringSamples } from './audio.js';
 
 const SESSION_LENGTH = 10;
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -34,7 +35,7 @@ const elements = {
 };
 
 let audioContext;
-let activeOscillators = [];
+let activeSources = [];
 let playbackTimer;
 let playbackGeneration = 0;
 
@@ -146,10 +147,10 @@ function submitAnswer(answerId) {
 function stopPlayback() {
   playbackGeneration += 1;
   window.clearTimeout(playbackTimer);
-  activeOscillators.forEach((oscillator) => {
-    try { oscillator.stop(); } catch { /* Oscillator may have ended already. */ }
+  activeSources.forEach((source) => {
+    try { source.stop(); } catch { /* Source may have ended already. */ }
   });
-  activeOscillators = [];
+  activeSources = [];
   elements.audioPlayer.classList.remove('is-playing');
   elements.playButton.disabled = false;
   elements.playButton.querySelector('span').textContent = 'Odtwórz dźwięk';
@@ -183,19 +184,21 @@ async function playExercise() {
     const amplitude = event.notes.length > 1 ? 0.052 : 0.105;
 
     event.notes.forEach((midi) => {
-      const oscillator = audioContext.createOscillator();
+      const source = audioContext.createBufferSource();
+      const samples = createPluckedStringSamples(midi, duration, audioContext.sampleRate);
+      const pluck = audioContext.createBuffer(1, samples.length, audioContext.sampleRate);
+      pluck.getChannelData(0).set(samples);
+      source.buffer = pluck;
       const envelope = audioContext.createGain();
-      oscillator.type = 'triangle';
-      oscillator.frequency.setValueAtTime(440 * (2 ** ((midi - 69) / 12)), startAt);
       envelope.gain.setValueAtTime(0, startAt);
       envelope.gain.linearRampToValueAtTime(amplitude, startAt + 0.025);
       envelope.gain.setValueAtTime(amplitude, startAt + Math.max(0.03, duration - 0.055));
       envelope.gain.linearRampToValueAtTime(0, startAt + duration);
-      oscillator.connect(envelope);
+      source.connect(envelope);
       envelope.connect(audioContext.destination);
-      oscillator.start(startAt);
-      oscillator.stop(startAt + duration + 0.015);
-      activeOscillators.push(oscillator);
+      source.start(startAt);
+      source.stop(startAt + duration + 0.015);
+      activeSources.push(source);
     });
 
     cursor += duration + event.gap;
@@ -206,7 +209,7 @@ async function playExercise() {
   elements.playButton.querySelector('span').textContent = 'Odtwarzanie…';
   elements.audioStatus.textContent = 'Słuchaj uważnie';
   playbackTimer = window.setTimeout(() => {
-    activeOscillators = [];
+    activeSources = [];
     elements.audioPlayer.classList.remove('is-playing');
     elements.playButton.disabled = false;
     elements.playButton.querySelector('span').textContent = 'Odtwórz ponownie';
