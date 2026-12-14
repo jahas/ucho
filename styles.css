@@ -133,7 +133,15 @@ h1 em { color: var(--green); font-weight: 500; }
 .is-playing .waveform i:nth-child(4n) { animation-delay: -.25s; }
 @keyframes wave { to { transform: scaleY(.42); opacity: .62; } }
 .audio-player-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #ebebe5; }
-.audio-hint { color: #9b9c93; font-size: 8px; }
+.audio-hint { min-width: 0; color: #9b9c93; font-size: 8px; }
+.audio-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; }
+.cabinet-toggle { display: inline-flex; min-height: 31px; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #e4e5dc; border-radius: 5px; background: #f7f7f2; color: #77796f; cursor: pointer; font-size: 8px; font-weight: 600; transition: background .18s, border-color .18s, color .18s; }
+.cabinet-toggle:hover { border-color: #bdcbb9; }
+.cabinet-toggle.is-enabled { border-color: #cbd9c6; background: #edf3e9; color: #486b4e; }
+.cabinet-toggle-dot { width: 6px; height: 6px; border-radius: 50%; background: #aaa99f; }
+.cabinet-toggle.is-enabled .cabinet-toggle-dot { background: #6c946c; box-shadow: 0 0 0 3px #dce9d7; }
+.cabinet-toggle-state { color: #9a9b91; font-size: 7px; font-weight: 700; letter-spacing: .5px; }
+.cabinet-toggle.is-enabled .cabinet-toggle-state { color: #628264; }
 .play-button { display: inline-flex; min-height: 31px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--green); color: white; cursor: pointer; font-size: 9px; font-weight: 600; transition: background .18s, transform .18s; }
 .play-button:hover { transform: translateY(-1px); background: var(--green-dark); }
 .play-button svg { width: 16px; height: 16px; }
@@ -245,6 +253,9 @@ h1 em { color: var(--green); font-weight: 500; }
   .question-copy { margin: 19px 0 15px; }
   .question-copy h2 { font-size: 20px; }
   .audio-player { padding: 12px; }
+  .audio-player-controls { flex-wrap: wrap; }
+  .audio-hint { flex: 1 1 100%; }
+  .audio-actions { margin-left: auto; }
   .waveform { justify-content: flex-end; }
   .waveform i:nth-child(n+13) { display: none; }
   .answer-option { min-height: 42px; font-size: 9px; }

@@ -119,10 +119,17 @@
               </div>
               <div class="audio-player-controls">
                 <span class="audio-hint" id="audio-status" aria-live="polite">Możesz odsłuchiwać ponownie</span>
-                <button class="play-button" id="play-button" type="button">
-                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
-                  <span>Odtwórz dźwięk</span>
-                </button>
+                <div class="audio-actions">
+                  <button class="cabinet-toggle is-enabled" id="cabinet-toggle" type="button" aria-label="Wyłącz brzmienie wzmacniacza" aria-pressed="true">
+                    <span class="cabinet-toggle-dot" aria-hidden="true"></span>
+                    <span id="cabinet-toggle-label">Wzmacniacz</span>
+                    <span class="cabinet-toggle-state" id="cabinet-toggle-state">ON</span>
+                  </button>
+                  <button class="play-button" id="play-button" type="button">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
+                    <span>Odtwórz dźwięk</span>
+                  </button>
+                </div>
               </div>
             </div>
 

@@ -11,6 +11,7 @@ const state = {
   streak: 0,
   isAnswered: false,
   isComplete: false,
+  cabinetEnabled: true,
 };
 
 const elements = {
@@ -21,6 +22,9 @@ const elements = {
   audioDescription: document.querySelector('#audio-description'),
   audioStatus: document.querySelector('#audio-status'),
   audioPlayer: document.querySelector('#audio-player'),
+  cabinetToggle: document.querySelector('#cabinet-toggle'),
+  cabinetToggleLabel: document.querySelector('#cabinet-toggle-label'),
+  cabinetToggleState: document.querySelector('#cabinet-toggle-state'),
   playButton: document.querySelector('#play-button'),
   answerGrid: document.querySelector('#answer-grid'),
   feedback: document.querySelector('#feedback'),
@@ -37,6 +41,41 @@ const elements = {
 let activeSynths = [];
 let playbackTimer;
 let playbackGeneration = 0;
+let cabinetEffectsPromise;
+
+function loadCabinetEffects() {
+  if (cabinetEffectsPromise) return cabinetEffectsPromise;
+
+  const distortion = new Tone.Distortion({ distortion: 0.16, oversample: '2x' });
+  const convolver = new Tone.Convolver();
+  const bass = new Tone.Filter({ type: 'lowshelf', frequency: 500, gain: -1 });
+  const mid = new Tone.Filter({ type: 'peaking', frequency: 1500, Q: Math.SQRT1_2, gain: 1.5 });
+  const treble = new Tone.Filter({ type: 'highshelf', frequency: 3000, gain: -2 });
+  distortion.chain(convolver, bass, mid, treble, Tone.Destination);
+
+  const effects = { input: distortion, nodes: [distortion, convolver, bass, mid, treble] };
+  cabinetEffectsPromise = convolver.load('/impulses/fox_ac30.wav')
+    .then(() => effects)
+    .catch((error) => {
+      effects.nodes.forEach((node) => node.dispose());
+      cabinetEffectsPromise = undefined;
+      throw error;
+    });
+
+  return cabinetEffectsPromise;
+}
+
+function updateCabinetToggle() {
+  const enabled = state.cabinetEnabled;
+  elements.cabinetToggle.setAttribute('aria-pressed', String(enabled));
+  elements.cabinetToggle.setAttribute(
+    'aria-label',
+    `${enabled ? 'Wyłącz' : 'Włącz'} brzmienie wzmacniacza`,
+  );
+  elements.cabinetToggle.classList.toggle('is-enabled', enabled);
+  elements.cabinetToggleLabel.textContent = enabled ? 'Wzmacniacz' : 'Czyste';
+  elements.cabinetToggleState.textContent = enabled ? 'ON' : 'OFF';
+}
 
 function getCategory(categoryId) {
   return CATEGORIES.find((category) => category.id === categoryId) ?? CATEGORIES[0];
@@ -157,14 +196,35 @@ function stopPlayback() {
 
 async function playExercise() {
   const exercise = state.exercise;
+  const useCabinet = state.cabinetEnabled;
   stopPlayback();
   const generation = playbackGeneration;
+  elements.playButton.disabled = true;
+  elements.playButton.querySelector('span').textContent = 'Przygotowuję…';
   try {
     await Tone.start();
   } catch {
     if (generation !== playbackGeneration || exercise !== state.exercise) return;
+    elements.playButton.disabled = false;
+    elements.playButton.querySelector('span').textContent = 'Odtwórz dźwięk';
     elements.audioStatus.textContent = 'Nie udało się uruchomić dźwięku. Spróbuj ponownie.';
     return;
+  }
+  if (generation !== playbackGeneration || exercise !== state.exercise) return;
+
+  let cabinetInput;
+  let playbackNotice;
+  if (useCabinet) {
+    elements.audioStatus.textContent = 'Ładowanie brzmienia wzmacniacza…';
+    try {
+      const effects = await loadCabinetEffects();
+      cabinetInput = effects.input;
+    } catch {
+      if (generation !== playbackGeneration || exercise !== state.exercise) return;
+      state.cabinetEnabled = false;
+      updateCabinetToggle();
+      playbackNotice = 'Nie udało się załadować IR — odtwarzam czyste brzmienie.';
+    }
   }
   if (generation !== playbackGeneration || exercise !== state.exercise) return;
 
@@ -174,7 +234,11 @@ async function playExercise() {
     resonance: 0.995,
     release: 0.12,
     volume: -10,
-  }).toDestination());
+  }));
+  activeSynths.forEach((synth) => {
+    if (cabinetInput) synth.connect(cabinetInput);
+    else synth.toDestination();
+  });
 
   const now = Tone.now() + 0.04;
   let cursor = 0;
@@ -194,7 +258,7 @@ async function playExercise() {
   elements.audioPlayer.classList.add('is-playing');
   elements.playButton.disabled = true;
   elements.playButton.querySelector('span').textContent = 'Odtwarzanie…';
-  elements.audioStatus.textContent = 'Słuchaj uważnie';
+  elements.audioStatus.textContent = playbackNotice ?? 'Słuchaj uważnie';
   playbackTimer = window.setTimeout(() => {
     activeSynths.forEach((synth) => synth.dispose());
     activeSynths = [];
@@ -224,6 +288,14 @@ document.querySelectorAll('.nav-item').forEach((button) => {
   });
 });
 
+elements.cabinetToggle.addEventListener('click', () => {
+  stopPlayback();
+  state.cabinetEnabled = !state.cabinetEnabled;
+  updateCabinetToggle();
+  elements.audioStatus.textContent = state.cabinetEnabled
+    ? 'Brzmienie wzmacniacza włączone'
+    : 'Czyste brzmienie włączone';
+});
 elements.playButton.addEventListener('click', playExercise);
 elements.continueButton.addEventListener('click', () => {
   if (state.isComplete) startNewSession();
@@ -237,4 +309,5 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+updateCabinetToggle();
 renderExercise();
