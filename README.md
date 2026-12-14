@@ -14,7 +14,7 @@ Następnie otwórz <http://localhost:4173>. Dźwięk uruchamia się po naciśni�
 
 ## Ćwiczenia w wersji zero
 
-- **Progresje** — rozpoznawanie kolejności czterech prostych progresji akordowych.
+- **Progresje** — rozpoznawanie ośmiu progresji akordowych: czterech trzyakordowych i czterech czteroakordowych. Odpowiedzi w każdym pytaniu mają taką samą liczbę akordów jak odsłuchiwany przykład.
 - **Akordy** — rozróżnianie trójdźwięków durowych i molowych.
 - **Interwały** — rozpoznawanie dziewięciu interwałów melodycznych.
 - **Gamy** — rozpoznawanie gam durowych w tonacjach C, F, B, G, D i A. B jest tu używane w notacji międzynarodowej i odpowiada polskiemu H.

@@ -55,3 +55,30 @@ test('progressions contain playable triads and chord questions have two answers'
     assert.equal(chord.audio.events[0].notes.length, 3);
   }
 });
+
+test('progression answer choices have the same chord count as the played progression', () => {
+  const randomForProgression = (selection) => {
+    let call = 0;
+    const firstValues = [0, selection];
+    return () => firstValues[call++] ?? 0.5;
+  };
+  const exercises = [
+    createExercise('progressions', randomForProgression(0)),
+    createExercise('progressions', randomForProgression(0.5)),
+  ];
+
+  assert.deepEqual(exercises.map((exercise) => exercise.audio.events.length), [3, 4]);
+  for (const exercise of exercises) {
+    const playedChordCount = exercise.audio.events.length;
+    assert.equal(exercise.options.length, 4);
+
+    for (const option of exercise.options) {
+      const answerChordCount = option.label.split(' – ').length;
+      assert.equal(
+        answerChordCount,
+        playedChordCount,
+        `Expected ${option.label} to have ${playedChordCount} chords`,
+      );
+    }
+  }
+});

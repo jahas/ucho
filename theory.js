@@ -28,10 +28,14 @@ const INTERVALS = [
 ];
 
 const PROGRESSIONS = [
+  { id: 'one-four-five', label: 'I – IV – V', degrees: [0, 3, 4] },
+  { id: 'one-five-four', label: 'I – V – IV', degrees: [0, 4, 3] },
+  { id: 'six-four-one', label: 'vi – IV – I', degrees: [5, 3, 0] },
+  { id: 'two-five-one', label: 'ii – V – I', degrees: [1, 4, 0] },
   { id: 'one-five-six-four', label: 'I – V – vi – IV', degrees: [0, 4, 5, 3] },
   { id: 'one-six-four-five', label: 'I – vi – IV – V', degrees: [0, 5, 3, 4] },
-  { id: 'two-five-one', label: 'ii – V – I', degrees: [1, 4, 0] },
   { id: 'one-four-five-one', label: 'I – IV – V – I', degrees: [0, 3, 4, 0] },
+  { id: 'six-four-one-five', label: 'vi – IV – I – V', degrees: [5, 3, 0, 4] },
 ];
 
 function pick(items, random) {
@@ -112,6 +116,9 @@ function createIntervalExercise(random) {
 function createProgressionExercise(random) {
   const key = pick(KEYS, random);
   const progression = pick(PROGRESSIONS, random);
+  const sameLengthProgressions = PROGRESSIONS.filter(
+    (candidate) => candidate.degrees.length === progression.degrees.length,
+  );
   const tonicMidi = 48 + key.semitones;
   const correct = { id: progression.id, label: progression.label };
 
@@ -128,7 +135,7 @@ function createProgressionExercise(random) {
       })),
     },
     correct,
-    options: answerOptions(correct, PROGRESSIONS, random),
+    options: answerOptions(correct, sameLengthProgressions, random),
     explanation: `Słyszana kolejność to ${progression.label}. Spróbuj zapamiętać jej kierunek i napięcie.`,
   };
 }
