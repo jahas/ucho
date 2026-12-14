@@ -1,5 +1,5 @@
 import { CATEGORIES, createExercise } from './theory.js';
-import { createPluckedStringSamples } from './audio.js';
+import * as Tone from 'tone';
 
 const SESSION_LENGTH = 10;
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -34,8 +34,7 @@ const elements = {
   streakStat: document.querySelector('#streak-stat'),
 };
 
-let audioContext;
-let activeSources = [];
+let activeSynths = [];
 let playbackTimer;
 let playbackGeneration = 0;
 
@@ -147,10 +146,10 @@ function submitAnswer(answerId) {
 function stopPlayback() {
   playbackGeneration += 1;
   window.clearTimeout(playbackTimer);
-  activeSources.forEach((source) => {
-    try { source.stop(); } catch { /* Source may have ended already. */ }
+  activeSynths.forEach((synth) => {
+    try { synth.dispose(); } catch { /* Synth may have been disposed already. */ }
   });
-  activeSources = [];
+  activeSynths = [];
   elements.audioPlayer.classList.remove('is-playing');
   elements.playButton.disabled = false;
   elements.playButton.querySelector('span').textContent = 'Odtwórz dźwięk';
@@ -158,17 +157,10 @@ function stopPlayback() {
 
 async function playExercise() {
   const exercise = state.exercise;
-  const AudioContextConstructor = window.AudioContext ?? window.webkitAudioContext;
-  if (!AudioContextConstructor) {
-    elements.audioStatus.textContent = 'Ta przeglądarka nie obsługuje Web Audio.';
-    return;
-  }
-
   stopPlayback();
   const generation = playbackGeneration;
   try {
-    audioContext ??= new AudioContextConstructor();
-    await audioContext.resume();
+    await Tone.start();
   } catch {
     if (generation !== playbackGeneration || exercise !== state.exercise) return;
     elements.audioStatus.textContent = 'Nie udało się uruchomić dźwięku. Spróbuj ponownie.';
@@ -176,29 +168,24 @@ async function playExercise() {
   }
   if (generation !== playbackGeneration || exercise !== state.exercise) return;
 
-  const now = audioContext.currentTime + 0.04;
+  const voiceCount = Math.max(...exercise.audio.events.map((event) => event.notes.length));
+  activeSynths = Array.from({ length: voiceCount }, () => new Tone.PluckSynth({
+    dampening: 4200,
+    resonance: 0.995,
+    release: 0.12,
+    volume: -10,
+  }).toDestination());
+
+  const now = Tone.now() + 0.04;
   let cursor = 0;
   for (const event of exercise.audio.events) {
     const duration = event.duration;
     const startAt = now + cursor;
-    const amplitude = event.notes.length > 1 ? 0.052 : 0.105;
-
-    event.notes.forEach((midi) => {
-      const source = audioContext.createBufferSource();
-      const samples = createPluckedStringSamples(midi, duration, audioContext.sampleRate);
-      const pluck = audioContext.createBuffer(1, samples.length, audioContext.sampleRate);
-      pluck.getChannelData(0).set(samples);
-      source.buffer = pluck;
-      const envelope = audioContext.createGain();
-      envelope.gain.setValueAtTime(0, startAt);
-      envelope.gain.linearRampToValueAtTime(amplitude, startAt + 0.025);
-      envelope.gain.setValueAtTime(amplitude, startAt + Math.max(0.03, duration - 0.055));
-      envelope.gain.linearRampToValueAtTime(0, startAt + duration);
-      source.connect(envelope);
-      envelope.connect(audioContext.destination);
-      source.start(startAt);
-      source.stop(startAt + duration + 0.015);
-      activeSources.push(source);
+    event.notes.forEach((midi, voiceIndex) => {
+      const synth = activeSynths[voiceIndex];
+      const frequency = 440 * (2 ** ((midi - 69) / 12));
+      synth.triggerAttack(frequency, startAt);
+      synth.triggerRelease(startAt + duration);
     });
 
     cursor += duration + event.gap;
@@ -209,7 +196,8 @@ async function playExercise() {
   elements.playButton.querySelector('span').textContent = 'Odtwarzanie…';
   elements.audioStatus.textContent = 'Słuchaj uważnie';
   playbackTimer = window.setTimeout(() => {
-    activeSources = [];
+    activeSynths.forEach((synth) => synth.dispose());
+    activeSynths = [];
     elements.audioPlayer.classList.remove('is-playing');
     elements.playButton.disabled = false;
     elements.playButton.querySelector('span').textContent = 'Odtwórz ponownie';

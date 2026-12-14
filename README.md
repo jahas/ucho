@@ -1,12 +1,13 @@
 # Ucho — trening słuchu
 
-Lekka, polskojęzyczna aplikacja do codziennego treningu słuchu muzycznego. Działa w przeglądarce i generuje dźwięk o charakterze szarpanej struny przez Web Audio API — nie wymaga konta, serwera aplikacyjnego ani dodatkowych bibliotek.
+Lekka, polskojęzyczna aplikacja do codziennego treningu słuchu muzycznego. Działa w przeglądarce i używa Tone.js `PluckSynth` do syntezy szarpanej struny — nie wymaga konta ani plików z próbkami instrumentów.
 
 ## Uruchomienie
 
-W katalogu projektu uruchom:
+W katalogu projektu zainstaluj zależności i uruchom serwer:
 
 ```sh
+npm install
 npm start
 ```
 
@@ -26,3 +27,5 @@ Każda sesja ma 10 pytań. Dźwięk można odtwarzać wielokrotnie; po odpowiedz
 ```sh
 npm test
 ```
+
+Produkcję można zbudować poleceniem `npm run build`.

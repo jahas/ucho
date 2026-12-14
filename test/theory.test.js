@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CATEGORIES, KEYS, createExercise } from '../theory.js';
-import { createPluckedStringSamples } from '../audio.js';
 
 test('generates a complete, playable exercise in every category', () => {
   for (const category of CATEGORIES) {
@@ -82,19 +81,4 @@ test('progression answer choices have the same chord count as the played progres
       );
     }
   }
-});
-
-test('plucked-string audio produces finite, non-silent samples that decay', () => {
-  let seed = 17;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  const samples = createPluckedStringSamples(69, 0.5, 8000, random);
-  const rms = (slice) => Math.sqrt(slice.reduce((sum, sample) => sum + sample ** 2, 0) / slice.length);
-
-  assert.equal(samples.length, 4000);
-  assert.ok(samples.every(Number.isFinite));
-  assert.ok(samples.some((sample) => Math.abs(sample) > 0.01));
-  assert.ok(rms(samples.slice(3800)) < rms(samples.slice(0, 200)));
 });
