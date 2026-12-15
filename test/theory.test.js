@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CATEGORIES, KEYS, createExercise, createUnseenExercise } from '../theory.js';
+import {
+  CATEGORIES,
+  KEYS,
+  createExercise,
+  createTriadNotes,
+  createUnseenExercise,
+} from '../theory.js';
 
 test('generates a complete, playable exercise in every category', () => {
   for (const category of CATEGORIES) {
@@ -21,6 +27,11 @@ test('generates a complete, playable exercise in every category', () => {
       )));
     }
   }
+});
+
+test('creates major and minor triads from the selected root', () => {
+  assert.deepEqual(createTriadNotes(60, 'major'), [60, 64, 67]);
+  assert.deepEqual(createTriadNotes(60, 'minor'), [60, 63, 67]);
 });
 
 test('exercise generation skips previously heard questions, ignoring option order', () => {

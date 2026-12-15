@@ -24,6 +24,7 @@ test('piano sample map covers the complete exercise range with correct octave la
   assert.equal(pianoToneNoteName(60), 'C4');
   assert.equal(pianoToneNoteName(61), 'C#4');
   assert.equal(pianoToneNoteName(83), 'B5');
+  assert.equal(pianoToneNoteName(90), 'F#6');
   assert.equal(new Set(Object.values(urls)).size, Object.keys(urls).length);
 });
 

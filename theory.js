@@ -81,14 +81,24 @@ function chordForDegree(tonicMidi, degree) {
   });
 }
 
+export function createTriadNotes(rootMidi, quality) {
+  if (!Number.isInteger(rootMidi) || rootMidi < 0 || rootMidi > 120) {
+    throw new RangeError(`Triad root must be a MIDI note between 0 and 120, received ${rootMidi}`);
+  }
+
+  const third = quality === 'major' ? 4 : quality === 'minor' ? 3 : undefined;
+  if (third === undefined) throw new TypeError(`Unsupported triad quality: ${quality}`);
+
+  return [rootMidi, rootMidi + third, rootMidi + 7];
+}
+
 function createChordExercise(random) {
   const key = pick(KEYS, random);
   const isMajor = random() >= 0.5;
-  const third = isMajor ? 4 : 3;
   const correct = isMajor
     ? { id: 'major', label: 'Durowy' }
     : { id: 'minor', label: 'Molowy' };
-  const notes = [60 + key.semitones, 60 + key.semitones + third, 60 + key.semitones + 7];
+  const notes = createTriadNotes(60 + key.semitones, isMajor ? 'major' : 'minor');
 
   return {
     category: 'chords',

@@ -1,14 +1,23 @@
-import { CATEGORIES, createExercise, createUnseenExercise } from './theory.js';
+import {
+  CATEGORIES,
+  createExercise,
+  createTriadNotes,
+  createUnseenExercise,
+} from './theory.js';
 import {
   createPianoSampleUrls,
   pianoToneNoteName,
   PIANO_SAMPLE_BASE_URL,
+  PIANO_SAMPLE_MAX_MIDI,
+  PIANO_SAMPLE_MIN_MIDI,
 } from './piano-samples.js';
 import * as Tone from 'tone';
 
 const SESSION_LENGTH = 10;
 const LETTERS = ['A', 'B', 'C', 'D'];
+const WHITE_PITCH_CLASSES = new Set([0, 2, 4, 5, 7, 9, 11]);
 const state = {
+  view: 'quiz',
   category: 'progressions',
   intervalMode: 'ascending',
   noteMode: 'easy',
@@ -19,10 +28,27 @@ const state = {
   isAnswered: false,
   isComplete: false,
   cabinetEnabled: true,
+  pianoRootMidi: 60,
 };
 const seenQuestions = new Set();
 
 const elements = {
+  quizView: document.querySelector('#quiz-view'),
+  pianoView: document.querySelector('#piano-view'),
+  workspaceTitle: document.querySelector('#workspace-title'),
+  newSessionButton: document.querySelector('#new-session-button'),
+  pianoKeyboard: document.querySelector('#piano-keyboard'),
+  pianoRootLabel: document.querySelector('#piano-root-label'),
+  pianoStatus: document.querySelector('#piano-status'),
+  pianoCabinetToggle: document.querySelector('#piano-cabinet-toggle'),
+  pianoCabinetToggleLabel: document.querySelector('#piano-cabinet-toggle-label'),
+  pianoCabinetToggleState: document.querySelector('#piano-cabinet-toggle-state'),
+  pianoMajorButton: document.querySelector('#piano-major-button'),
+  pianoMajorLabel: document.querySelector('#piano-major-label'),
+  pianoMajorNotes: document.querySelector('#piano-major-notes'),
+  pianoMinorButton: document.querySelector('#piano-minor-button'),
+  pianoMinorLabel: document.querySelector('#piano-minor-label'),
+  pianoMinorNotes: document.querySelector('#piano-minor-notes'),
   categoryBadge: document.querySelector('#category-badge'),
   questionCounter: document.querySelector('#question-counter'),
   questionTitle: document.querySelector('#question-title'),
@@ -54,6 +80,9 @@ let pianoSamplerPromise;
 let playbackTimer;
 let playbackGeneration = 0;
 let cabinetEffectsPromise;
+let instrumentPlaybackGeneration = 0;
+const instrumentSynths = new Set();
+const instrumentSynthTimers = new Set();
 
 function loadCabinetEffects() {
   if (cabinetEffectsPromise) return cabinetEffectsPromise;
@@ -107,14 +136,182 @@ function loadPianoSampler() {
 
 function updateCabinetToggle() {
   const enabled = state.cabinetEnabled;
-  elements.cabinetToggle.setAttribute('aria-pressed', String(enabled));
-  elements.cabinetToggle.setAttribute(
-    'aria-label',
-    `${enabled ? 'Wyłącz' : 'Włącz'} brzmienie wzmacniacza`,
-  );
-  elements.cabinetToggle.classList.toggle('is-enabled', enabled);
-  elements.cabinetToggleLabel.textContent = enabled ? 'Wzmacniacz' : 'Czyste';
-  elements.cabinetToggleState.textContent = enabled ? 'ON' : 'OFF';
+  for (const control of [
+    {
+      button: elements.cabinetToggle,
+      label: elements.cabinetToggleLabel,
+      state: elements.cabinetToggleState,
+    },
+    {
+      button: elements.pianoCabinetToggle,
+      label: elements.pianoCabinetToggleLabel,
+      state: elements.pianoCabinetToggleState,
+    },
+  ]) {
+    control.button.setAttribute('aria-pressed', String(enabled));
+    control.button.setAttribute(
+      'aria-label',
+      `${enabled ? 'Wyłącz' : 'Włącz'} brzmienie wzmacniacza`,
+    );
+    control.button.classList.toggle('is-enabled', enabled);
+    control.label.textContent = enabled ? 'Wzmacniacz' : 'Czyste';
+    control.state.textContent = enabled ? 'ON' : 'OFF';
+  }
+}
+
+function renderWorkspace() {
+  const pianoIsActive = state.view === 'piano';
+  elements.quizView.hidden = pianoIsActive;
+  elements.pianoView.hidden = !pianoIsActive;
+  elements.newSessionButton.hidden = pianoIsActive;
+  elements.workspaceTitle.textContent = pianoIsActive ? 'PIANINO' : 'TRENING SŁUCHU';
+
+  document.querySelectorAll('.nav-item').forEach((button) => {
+    const active = button.dataset.workspace
+      ? pianoIsActive && button.dataset.workspace === state.view
+      : !pianoIsActive && button.dataset.category === state.category;
+    button.setAttribute('aria-current', String(active));
+  });
+}
+
+function updatePianoChordLabels() {
+  const rootName = pianoToneNoteName(state.pianoRootMidi);
+  const majorNotes = createTriadNotes(state.pianoRootMidi, 'major');
+  const minorNotes = createTriadNotes(state.pianoRootMidi, 'minor');
+
+  elements.pianoRootLabel.textContent = rootName;
+  elements.pianoMajorLabel.textContent = `${rootName} dur`;
+  elements.pianoMajorNotes.textContent = majorNotes.map(pianoToneNoteName).join(' · ');
+  elements.pianoMajorButton.setAttribute('aria-label', `Zagraj akord durowy ${rootName}`);
+  elements.pianoMinorLabel.textContent = `${rootName} moll`;
+  elements.pianoMinorNotes.textContent = minorNotes.map(pianoToneNoteName).join(' · ');
+  elements.pianoMinorButton.setAttribute('aria-label', `Zagraj akord molowy ${rootName}`);
+
+  elements.pianoKeyboard.querySelectorAll('.piano-key').forEach((key) => {
+    const isRoot = Number(key.dataset.midi) === state.pianoRootMidi;
+    key.classList.toggle('is-tonic', isRoot);
+    key.setAttribute('aria-pressed', String(isRoot));
+  });
+}
+
+function createPianoKeyboard() {
+  const whiteKeys = [];
+  const blackKeys = [];
+  const whiteKeyCount = Array.from(
+    { length: PIANO_SAMPLE_MAX_MIDI - PIANO_SAMPLE_MIN_MIDI + 1 },
+    (_, index) => PIANO_SAMPLE_MIN_MIDI + index,
+  ).filter((midi) => WHITE_PITCH_CLASSES.has(midi % 12)).length;
+  let whiteKeysBefore = 0;
+
+  for (let midi = PIANO_SAMPLE_MIN_MIDI; midi <= PIANO_SAMPLE_MAX_MIDI; midi += 1) {
+    const noteName = pianoToneNoteName(midi);
+    const isWhite = WHITE_PITCH_CLASSES.has(midi % 12);
+    const key = document.createElement('button');
+    key.className = `piano-key ${isWhite ? 'piano-key-white' : 'piano-key-black'}`;
+    key.type = 'button';
+    key.dataset.midi = String(midi);
+    key.setAttribute('aria-label', `Zagraj ${noteName} i ustaw jako tonikę akordów`);
+    key.setAttribute('aria-pressed', 'false');
+
+    if (isWhite) {
+      key.textContent = midi % 12 === 0 ? noteName : noteName.charAt(0);
+      if (whiteKeysBefore === whiteKeyCount - 1) key.classList.add('is-last-white');
+      whiteKeys.push(key);
+      whiteKeysBefore += 1;
+    } else {
+      key.style.left = `${(whiteKeysBefore / whiteKeyCount) * 100}%`;
+      blackKeys.push(key);
+    }
+
+  }
+
+  elements.pianoKeyboard.replaceChildren(...whiteKeys, ...blackKeys);
+  updatePianoChordLabels();
+}
+
+function stopPianoPlayback() {
+  instrumentPlaybackGeneration += 1;
+  pianoSampler?.releaseAll();
+  instrumentSynthTimers.forEach((timer) => window.clearTimeout(timer));
+  instrumentSynthTimers.clear();
+  instrumentSynths.forEach((synth) => {
+    try { synth.dispose(); } catch { /* Synth may have been disposed already. */ }
+  });
+  instrumentSynths.clear();
+}
+
+async function playPianoNotes(midiNotes, duration) {
+  const generation = instrumentPlaybackGeneration;
+  const noteNames = midiNotes.map(pianoToneNoteName);
+  let cabinetInput;
+  let sampler;
+  let playbackNotice = '';
+  elements.pianoStatus.textContent = 'Przygotowuję brzmienie…';
+
+  try {
+    await Tone.start();
+  } catch {
+    if (generation === instrumentPlaybackGeneration && state.view === 'piano') {
+      elements.pianoStatus.textContent = 'Nie udało się uruchomić dźwięku. Spróbuj ponownie.';
+    }
+    return;
+  }
+
+  if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
+
+  if (state.cabinetEnabled) {
+    try {
+      cabinetInput = (await loadCabinetEffects()).input;
+    } catch {
+      if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
+      state.cabinetEnabled = false;
+      updateCabinetToggle();
+      playbackNotice = 'Wzmacniacz niedostępny; używam czystego brzmienia. ';
+    }
+  }
+
+  try {
+    sampler = await loadPianoSampler();
+  } catch {
+    if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
+    playbackNotice += 'Próbki niedostępne; gram syntezatorem. ';
+  }
+
+  if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
+
+  const startAt = Tone.now() + 0.04;
+  if (sampler) {
+    sampler.disconnect();
+    if (cabinetInput) sampler.connect(cabinetInput);
+    else sampler.toDestination();
+    sampler.triggerAttackRelease(noteNames, duration, startAt);
+  } else {
+    const synths = midiNotes.map(() => new Tone.PluckSynth({
+      dampening: 4200,
+      resonance: 0.995,
+      release: 0.12,
+      volume: -10,
+    }));
+    synths.forEach((synth, index) => {
+      if (cabinetInput) synth.connect(cabinetInput);
+      else synth.toDestination();
+      const frequency = 440 * (2 ** ((midiNotes[index] - 69) / 12));
+      synth.triggerAttack(frequency, startAt);
+      synth.triggerRelease(startAt + duration);
+      instrumentSynths.add(synth);
+    });
+    let timer;
+    timer = window.setTimeout(() => {
+      synths.forEach((synth) => {
+        synth.dispose();
+        instrumentSynths.delete(synth);
+      });
+      instrumentSynthTimers.delete(timer);
+    }, (duration + 0.24) * 1000);
+    instrumentSynthTimers.add(timer);
+  }
+
+  elements.pianoStatus.textContent = `${playbackNotice}Grasz: ${noteNames.join(' · ')}.`;
 }
 
 function getCategory(categoryId) {
@@ -167,10 +364,7 @@ function renderExercise() {
     elements.answerGrid.append(button);
   });
 
-  document.querySelectorAll('.nav-item').forEach((button) => {
-    const active = button.dataset.category === state.category;
-    button.setAttribute('aria-current', String(active));
-  });
+  renderWorkspace();
   document.querySelectorAll('[data-interval-mode]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.intervalMode === state.intervalMode));
   });
@@ -355,6 +549,24 @@ function startNewSession() {
 
 document.querySelectorAll('.nav-item').forEach((button) => {
   button.addEventListener('click', () => {
+    if (button.dataset.workspace === 'piano') {
+      if (state.view === 'piano') return;
+      stopPlayback();
+      stopPianoPlayback();
+      state.view = 'piano';
+      renderWorkspace();
+      return;
+    }
+
+    const returningToCurrentQuiz = state.view === 'piano'
+      && button.dataset.category === state.category;
+    if (state.view === 'piano') stopPianoPlayback();
+    state.view = 'quiz';
+    if (returningToCurrentQuiz) {
+      renderWorkspace();
+      return;
+    }
+
     state.category = button.dataset.category;
     if (state.isComplete) {
       state.answered = 0;
@@ -380,26 +592,45 @@ document.querySelectorAll('[data-note-mode]').forEach((button) => {
     renderExercise();
   });
 });
-elements.cabinetToggle.addEventListener('click', () => {
+function toggleCabinetSound() {
   stopPlayback();
+  stopPianoPlayback();
   state.cabinetEnabled = !state.cabinetEnabled;
   updateCabinetToggle();
-  elements.audioStatus.textContent = state.cabinetEnabled
+  const message = state.cabinetEnabled
     ? 'Brzmienie wzmacniacza włączone'
     : 'Czyste brzmienie włączone';
+  elements.audioStatus.textContent = message;
+  elements.pianoStatus.textContent = message;
+}
+
+elements.cabinetToggle.addEventListener('click', toggleCabinetSound);
+elements.pianoCabinetToggle.addEventListener('click', toggleCabinetSound);
+elements.pianoKeyboard.addEventListener('click', (event) => {
+  const key = event.target.closest('.piano-key');
+  if (!key) return;
+  state.pianoRootMidi = Number(key.dataset.midi);
+  updatePianoChordLabels();
+  playPianoNotes([state.pianoRootMidi], 0.65);
+});
+[elements.pianoMajorButton, elements.pianoMinorButton].forEach((button) => {
+  button.addEventListener('click', () => {
+    playPianoNotes(createTriadNotes(state.pianoRootMidi, button.dataset.quality), 1.05);
+  });
 });
 elements.playButton.addEventListener('click', playExercise);
 elements.continueButton.addEventListener('click', () => {
   if (state.isComplete) startNewSession();
   else renderExercise();
 });
-document.querySelector('#new-session-button').addEventListener('click', startNewSession);
+elements.newSessionButton.addEventListener('click', startNewSession);
 document.addEventListener('keydown', (event) => {
-  if (event.code === 'Space' && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+  if (state.view === 'quiz' && event.code === 'Space' && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
     event.preventDefault();
     playExercise();
   }
 });
 
+createPianoKeyboard();
 updateCabinetToggle();
 renderExercise();

@@ -26,8 +26,8 @@
           <span class="brand-name">ucho<span>.</span></span>
         </a>
 
-        <div class="sidebar-section-label">TRENING SŁUCHU</div>
-        <nav class="exercise-nav" aria-label="Rodzaje ćwiczeń">
+        <div class="sidebar-section-label">TRYBY</div>
+        <nav class="exercise-nav" aria-label="Tryby pracy">
           <button class="nav-item" type="button" data-category="progressions" aria-label="Ćwiczenia: progresje" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9 12l3.5 3.5L20 7" /><path d="M15.5 7H20v4.5" /></svg>
@@ -63,6 +63,13 @@
             <span>Gamy</span>
             <span class="nav-index">05</span>
           </button>
+          <button class="nav-item" type="button" data-workspace="piano" aria-label="Otwórz pianino" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v13H4z" /><path d="M8 5.5v7m4-7v7m4-7v7M8 12.5h2m2 0h2m2 0h2" /></svg>
+            </span>
+            <span>Pianino</span>
+            <span class="nav-index">♪</span>
+          </button>
         </nav>
 
         <div class="sidebar-note">
@@ -80,7 +87,7 @@
 
       <main class="main-content" id="main">
         <header class="topbar">
-          <div class="breadcrumbs"><span>STUDIO</span><span class="breadcrumb-slash">/</span><strong>TRENING SŁUCHU</strong></div>
+          <div class="breadcrumbs"><span>STUDIO</span><span class="breadcrumb-slash">/</span><strong id="workspace-title">TRENING SŁUCHU</strong></div>
           <div class="topbar-actions">
             <span class="focus-status"><span></span> Twoja przestrzeń do skupienia</span>
             <button class="new-session-button" id="new-session-button" type="button">
@@ -90,106 +97,150 @@
           </div>
         </header>
 
-        <section class="welcome-row" aria-labelledby="welcome-title">
-          <div class="welcome-copy">
-            <p class="eyebrow"><span class="eyebrow-line"></span> SŁUCHAJ · ROZPOZNAWAJ · ROZWIJAJ SIĘ</p>
-            <h1 id="welcome-title">Muzyka zaczyna się<br />od <em>uważnego słuchania.</em></h1>
-            <p class="welcome-description">Krótkie ćwiczenia, które pomogą Ci lepiej rozumieć dźwięki.<br class="desktop-break" /> Wybierz kategorię i sprawdź, co dziś usłyszysz.</p>
-          </div>
-          <div class="session-progress-card">
-            <div class="progress-card-top"><span>POSTĘP SESJI</span><span class="progress-session-label">DZISIEJSZA PRAKTYKA</span></div>
-            <div class="progress-numbers"><strong id="progress-count">0</strong><span>/ 10</span><span class="progress-checkmark" aria-hidden="true">✳</span></div>
-            <div class="progress-track" role="progressbar" aria-label="Postęp sesji" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 z 10 ćwiczeń"><span id="progress-fill"></span></div>
-            <p id="progress-caption">Każda odpowiedź przybliża Cię do celu.</p>
-          </div>
-        </section>
-
-        <div class="training-layout">
-          <section class="exercise-card" aria-labelledby="question-title">
-            <div class="exercise-card-header">
-              <div class="exercise-labels"><span class="category-badge" id="category-badge">PROGRESJE</span><span class="question-counter" id="question-counter">ĆWICZENIE 01</span></div>
-              <span class="sound-wave-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <div id="quiz-view">
+          <section class="welcome-row" aria-labelledby="welcome-title">
+            <div class="welcome-copy">
+              <p class="eyebrow"><span class="eyebrow-line"></span> SŁUCHAJ · ROZPOZNAWAJ · ROZWIJAJ SIĘ</p>
+              <h1 id="welcome-title">Muzyka zaczyna się<br />od <em>uważnego słuchania.</em></h1>
+              <p class="welcome-description">Krótkie ćwiczenia, które pomogą Ci lepiej rozumieć dźwięki.<br class="desktop-break" /> Wybierz kategorię i sprawdź, co dziś usłyszysz.</p>
             </div>
-
-            <div class="question-copy">
-              <h2 id="question-title">Którą progresję akordów słyszysz?</h2>
-              <p id="question-instruction">Posłuchaj przykładu i wybierz właściwą kolejność.</p>
-            </div>
-
-            <div class="interval-modes" id="interval-modes" role="group" aria-label="Sposób odtworzenia interwału" hidden>
-              <span class="interval-modes-label">SPOSÓB ODTWORZENIA</span>
-              <div class="interval-mode-options">
-                <button class="interval-mode-button" type="button" data-interval-mode="ascending" aria-pressed="true">Rosnący</button>
-                <button class="interval-mode-button" type="button" data-interval-mode="descending" aria-pressed="false">Malejący</button>
-                <button class="interval-mode-button" type="button" data-interval-mode="harmonic" aria-pressed="false">Harmoniczny</button>
-              </div>
-            </div>
-            <div class="interval-modes note-modes" id="note-modes" role="group" aria-label="Poziom rozpoznawania dźwięków" hidden>
-              <span class="interval-modes-label">POZIOM ĆWICZENIA</span>
-              <div class="interval-mode-options">
-                <button class="interval-mode-button" type="button" data-note-mode="easy" aria-pressed="true">Prosty</button>
-                <button class="interval-mode-button" type="button" data-note-mode="medium" aria-pressed="false">Średni</button>
-                <button class="interval-mode-button" type="button" data-note-mode="hard" aria-pressed="false">Trudny</button>
-              </div>
-            </div>
-
-            <div class="audio-player" id="audio-player">
-              <div class="audio-player-main">
-                <div class="audio-emblem" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5m4-9v13m4-16v19m4-14v9m4-12v15" /></svg>
-                </div>
-                <div class="audio-description"><span>PRZYKŁAD DŹWIĘKOWY</span><strong id="audio-description">Gotowy do odsłuchu</strong></div>
-                <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              </div>
-              <div class="audio-player-controls">
-                <span class="audio-hint" id="audio-status" aria-live="polite">Możesz odsłuchiwać ponownie</span>
-                <div class="audio-actions">
-                  <button class="cabinet-toggle is-enabled" id="cabinet-toggle" type="button" aria-label="Wyłącz brzmienie wzmacniacza" aria-pressed="true">
-                    <span class="cabinet-toggle-dot" aria-hidden="true"></span>
-                    <span id="cabinet-toggle-label">Wzmacniacz</span>
-                    <span class="cabinet-toggle-state" id="cabinet-toggle-state">ON</span>
-                  </button>
-                  <button class="play-button" id="play-button" type="button">
-                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
-                    <span>Odtwórz dźwięk</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="answer-heading"><span>TWOJA ODPOWIEDŹ</span><span>Wybierz jedną możliwość</span></div>
-            <div class="answer-grid" id="answer-grid" aria-label="Możliwe odpowiedzi"></div>
-            <div class="feedback" id="feedback" aria-live="polite" hidden></div>
-            <div class="exercise-footer">
-              <span><span class="keyboard-key">SPACE</span> odtwórz dźwięk</span>
-              <button class="continue-button" id="continue-button" type="button" hidden>
-                <span>Dalej</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
-              </button>
+            <div class="session-progress-card">
+              <div class="progress-card-top"><span>POSTĘP SESJI</span><span class="progress-session-label">DZISIEJSZA PRAKTYKA</span></div>
+              <div class="progress-numbers"><strong id="progress-count">0</strong><span>/ 10</span><span class="progress-checkmark" aria-hidden="true">✳</span></div>
+              <div class="progress-track" role="progressbar" aria-label="Postęp sesji" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 z 10 ćwiczeń"><span id="progress-fill"></span></div>
+              <p id="progress-caption">Każda odpowiedź przybliża Cię do celu.</p>
             </div>
           </section>
 
-          <aside class="session-aside" aria-label="Podsumowanie sesji">
-            <section class="score-card">
-              <div class="aside-card-heading"><span>WYNIK SESJI</span><span class="score-icon" aria-hidden="true">↗</span></div>
-              <div class="score-value"><strong id="score-value">0</strong><span>pkt</span></div>
-              <p class="score-caption" id="score-caption">Jeszcze nie padła żadna odpowiedź.</p>
-              <div class="score-divider"></div>
-              <div class="score-stat"><span>Poprawne odpowiedzi</span><strong id="correct-stat">0</strong></div>
-              <div class="score-stat"><span>Seria trafień</span><strong><span id="streak-stat">0</span><span class="streak-flame" aria-hidden="true">↗</span></strong></div>
+          <div class="training-layout">
+            <section class="exercise-card" aria-labelledby="question-title">
+              <div class="exercise-card-header">
+                <div class="exercise-labels"><span class="category-badge" id="category-badge">PROGRESJE</span><span class="question-counter" id="question-counter">ĆWICZENIE 01</span></div>
+                <span class="sound-wave-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              </div>
+
+              <div class="question-copy">
+                <h2 id="question-title">Którą progresję akordów słyszysz?</h2>
+                <p id="question-instruction">Posłuchaj przykładu i wybierz właściwą kolejność.</p>
+              </div>
+
+              <div class="interval-modes" id="interval-modes" role="group" aria-label="Sposób odtworzenia interwału" hidden>
+                <span class="interval-modes-label">SPOSÓB ODTWORZENIA</span>
+                <div class="interval-mode-options">
+                  <button class="interval-mode-button" type="button" data-interval-mode="ascending" aria-pressed="true">Rosnący</button>
+                  <button class="interval-mode-button" type="button" data-interval-mode="descending" aria-pressed="false">Malejący</button>
+                  <button class="interval-mode-button" type="button" data-interval-mode="harmonic" aria-pressed="false">Harmoniczny</button>
+                </div>
+              </div>
+              <div class="interval-modes note-modes" id="note-modes" role="group" aria-label="Poziom rozpoznawania dźwięków" hidden>
+                <span class="interval-modes-label">POZIOM ĆWICZENIA</span>
+                <div class="interval-mode-options">
+                  <button class="interval-mode-button" type="button" data-note-mode="easy" aria-pressed="true">Prosty</button>
+                  <button class="interval-mode-button" type="button" data-note-mode="medium" aria-pressed="false">Średni</button>
+                  <button class="interval-mode-button" type="button" data-note-mode="hard" aria-pressed="false">Trudny</button>
+                </div>
+              </div>
+
+              <div class="audio-player" id="audio-player">
+                <div class="audio-player-main">
+                  <div class="audio-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5m4-9v13m4-16v19m4-14v9m4-12v15" /></svg>
+                  </div>
+                  <div class="audio-description"><span>PRZYKŁAD DŹWIĘKOWY</span><strong id="audio-description">Gotowy do odsłuchu</strong></div>
+                  <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="audio-player-controls">
+                  <span class="audio-hint" id="audio-status" aria-live="polite">Możesz odsłuchiwać ponownie</span>
+                  <div class="audio-actions">
+                    <button class="cabinet-toggle is-enabled" id="cabinet-toggle" type="button" aria-label="Wyłącz brzmienie wzmacniacza" aria-pressed="true">
+                      <span class="cabinet-toggle-dot" aria-hidden="true"></span>
+                      <span id="cabinet-toggle-label">Wzmacniacz</span>
+                      <span class="cabinet-toggle-state" id="cabinet-toggle-state">ON</span>
+                    </button>
+                    <button class="play-button" id="play-button" type="button">
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
+                      <span>Odtwórz dźwięk</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="answer-heading"><span>TWOJA ODPOWIEDŹ</span><span>Wybierz jedną możliwość</span></div>
+              <div class="answer-grid" id="answer-grid" aria-label="Możliwe odpowiedzi"></div>
+              <div class="feedback" id="feedback" aria-live="polite" hidden></div>
+              <div class="exercise-footer">
+                <span><span class="keyboard-key">SPACE</span> odtwórz dźwięk</span>
+                <button class="continue-button" id="continue-button" type="button" hidden>
+                  <span>Dalej</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+                </button>
+              </div>
             </section>
 
-            <section class="practice-card">
-              <div class="practice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" /><circle cx="12" cy="12" r="7" /></svg></div>
-              <p class="practice-kicker">DOBRA PRAKTYKA</p>
-              <h3>Nie zgaduj.<br />Usłysz odpowiedź.</h3>
-              <p>Spróbuj zanucić dźwięki, zanim wybierzesz odpowiedź. Twoje ucho zapamięta więcej.</p>
-              <span class="practice-decoration" aria-hidden="true">〰</span>
-            </section>
-            <p class="notation-note"><span aria-hidden="true">♪</span> W gamach używamy notacji międzynarodowej: <strong>B</strong> to polskie <strong>H</strong>.</p>
-          </aside>
+            <aside class="session-aside" aria-label="Podsumowanie sesji">
+              <section class="score-card">
+                <div class="aside-card-heading"><span>WYNIK SESJI</span><span class="score-icon" aria-hidden="true">↗</span></div>
+                <div class="score-value"><strong id="score-value">0</strong><span>pkt</span></div>
+                <p class="score-caption" id="score-caption">Jeszcze nie padła żadna odpowiedź.</p>
+                <div class="score-divider"></div>
+                <div class="score-stat"><span>Poprawne odpowiedzi</span><strong id="correct-stat">0</strong></div>
+                <div class="score-stat"><span>Seria trafień</span><strong><span id="streak-stat">0</span><span class="streak-flame" aria-hidden="true">↗</span></strong></div>
+              </section>
+
+              <section class="practice-card">
+                <div class="practice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" /><circle cx="12" cy="12" r="7" /></svg></div>
+                <p class="practice-kicker">DOBRA PRAKTYKA</p>
+                <h3>Nie zgaduj.<br />Usłysz odpowiedź.</h3>
+                <p>Spróbuj zanucić dźwięki, zanim wybierzesz odpowiedź. Twoje ucho zapamięta więcej.</p>
+                <span class="practice-decoration" aria-hidden="true">〰</span>
+              </section>
+              <p class="notation-note"><span aria-hidden="true">♪</span> W gamach używamy notacji międzynarodowej: <strong>B</strong> to polskie <strong>H</strong>.</p>
+            </aside>
+          </div>
+
+          <footer class="page-footer"><span>Stworzono z myślą o codziennej praktyce.</span><span>ODROBINA MUZYKI KAŻDEGO DNIA <span aria-hidden="true">✳</span></span></footer>
         </div>
 
-        <footer class="page-footer"><span>Stworzono z myślą o codziennej praktyce.</span><span>ODROBINA MUZYKI KAŻDEGO DNIA <span aria-hidden="true">✳</span></span></footer>
+        <section class="piano-workspace" id="piano-view" aria-labelledby="piano-title" hidden>
+          <div class="piano-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span> WŁASNA PRZESTRZEŃ DO GRANIA</p>
+            <h1 id="piano-title">Pianino i akordy</h1>
+            <p>Graj pojedyncze dźwięki albo wybierz tonikę na klawiaturze i posłuchaj akordu durowego lub molowego.</p>
+          </div>
+
+          <section class="piano-card" aria-label="Wirtualne pianino">
+            <div class="piano-controls">
+              <div class="piano-root-selection">
+                <span class="piano-control-kicker">TONIKA AKORDÓW</span>
+                <strong id="piano-root-label">C4</strong>
+                <span>Kliknij klawisz, aby zmienić tonikę</span>
+              </div>
+              <div class="piano-actions">
+                <button class="cabinet-toggle is-enabled" id="piano-cabinet-toggle" type="button" aria-label="Wyłącz brzmienie wzmacniacza" aria-pressed="true">
+                  <span class="cabinet-toggle-dot" aria-hidden="true"></span>
+                  <span id="piano-cabinet-toggle-label">Wzmacniacz</span>
+                  <span class="cabinet-toggle-state" id="piano-cabinet-toggle-state">ON</span>
+                </button>
+                <div class="piano-chord-buttons" role="group" aria-label="Graj akord na wybranej tonice">
+                  <button class="piano-chord-button" id="piano-major-button" data-quality="major" type="button" aria-label="Zagraj akord durowy C4">
+                    <span class="piano-chord-quality">DUROWY</span>
+                    <strong id="piano-major-label">C4 dur</strong>
+                    <small id="piano-major-notes">C4 · E4 · G4</small>
+                  </button>
+                  <button class="piano-chord-button is-minor" id="piano-minor-button" data-quality="minor" type="button" aria-label="Zagraj akord molowy C4">
+                    <span class="piano-chord-quality">MOLOWY</span>
+                    <strong id="piano-minor-label">C4 moll</strong>
+                    <small id="piano-minor-notes">C4 · D♯4 · G4</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="piano-status" id="piano-status" aria-live="polite">Kliknij dowolny klawisz, aby zagrać.</p>
+            <div class="piano-scroll" role="region" tabindex="0" aria-label="Klawiatura pianina, zakres C3–B5">
+              <div class="piano-keyboard" id="piano-keyboard" role="group" aria-label="Klawisze pianina od C3 do B5"></div>
+            </div>
+            <div class="piano-card-footer"><span>Zakres: C3–B5</span><span>Klawisz ustawia tonikę akordów</span></div>
+          </section>
+        </section>
       </main>
     </div>
   </body>
