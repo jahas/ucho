@@ -172,10 +172,10 @@ function createNoteRecognitionExercise(random, difficulty = 'easy') {
   const difficultyLabels = { easy: 'Prosty', medium: 'Średni', hard: 'Trudny' };
   const scaleEvents = MAJOR_SCALE.map((semitone) => ({
     notes: [60 + semitone],
-    duration: 0.22,
-    gap: 0.04,
+    duration: 0.34,
+    gap: 0.12,
   }));
-  scaleEvents[scaleEvents.length - 1].gap = 0.35;
+  scaleEvents[scaleEvents.length - 1].gap = 0.45;
 
   return {
     category: 'note-recognition',
@@ -193,8 +193,8 @@ function createNoteRecognitionExercise(random, difficulty = 'easy') {
         : 'Pojedynczy dźwięk chromatyczny',
     audio: {
       events: isEasy
-        ? [...scaleEvents, { notes: [targetMidi], duration: 0.85, gap: 0 }]
-        : [{ notes: [targetMidi], duration: 0.95, gap: 0 }],
+        ? [...scaleEvents, { notes: [targetMidi], duration: 1.1, gap: 0 }]
+        : [{ notes: [targetMidi], duration: 1.1, gap: 0 }],
     },
     correct,
     options: answerOptions(correct, candidateNotes, random),

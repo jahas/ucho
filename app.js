@@ -55,9 +55,10 @@ function loadCabinetEffects() {
   const bass = new Tone.Filter({ type: 'lowshelf', frequency: 500, gain: -1 });
   const mid = new Tone.Filter({ type: 'peaking', frequency: 1500, Q: Math.SQRT1_2, gain: 1.5 });
   const treble = new Tone.Filter({ type: 'highshelf', frequency: 3000, gain: -2 });
-  distortion.chain(convolver, bass, mid, treble, Tone.Destination);
+  const outputGain = new Tone.Gain(11.2);
+  distortion.chain(convolver, bass, mid, treble, outputGain, Tone.Destination);
 
-  const effects = { input: distortion, nodes: [distortion, convolver, bass, mid, treble] };
+  const effects = { input: distortion, nodes: [distortion, convolver, bass, mid, treble, outputGain] };
   cabinetEffectsPromise = convolver.load('/impulses/fox_ac30.wav')
     .then(() => effects)
     .catch((error) => {

@@ -91,6 +91,20 @@ test('note-recognition difficulty controls the C-major scale and chromatic targe
   assert.ok(hard.options.every((option) => chromaticPitches.has(Number(option.id))));
 });
 
+test('note-recognition examples leave more time to hear each note', () => {
+  const create = (noteMode) => createExercise('note-recognition', () => 0.5, { noteMode });
+  const easy = create('easy');
+  const medium = create('medium');
+  const hard = create('hard');
+
+  assert.ok(easy.audio.events.slice(0, 8).every((event) => (
+    event.duration >= 0.34 && event.gap >= 0.12
+  )));
+  assert.ok(easy.audio.events[8].duration >= 1.1);
+  assert.ok(medium.audio.events[0].duration >= 1.1);
+  assert.ok(hard.audio.events[0].duration >= 1.1);
+});
+
 test('progressions contain playable triads and chord questions have two answers', () => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const progression = createExercise('progressions');
