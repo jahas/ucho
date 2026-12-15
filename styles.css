@@ -202,6 +202,11 @@ h1 em { color: var(--green); font-weight: 500; }
 .piano-card { min-width: 0; padding: 23px 24px 17px; border: 1px solid #e9e7e0; border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
 .piano-controls { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
 .piano-root-selection { display: grid; min-width: 125px; gap: 4px; }
+.piano-volume-control { display: grid; width: min(260px, 48%); gap: 8px; }
+.piano-volume-row { display: flex; align-items: center; gap: 10px; }
+.piano-volume-slider { width: 100%; height: 4px; flex: 1; accent-color: var(--green); cursor: pointer; }
+.piano-volume-slider:focus-visible { outline: 2px solid var(--green); outline-offset: 5px; }
+.piano-volume-value { min-width: 34px; color: var(--green-dark); font-size: 9px; font-weight: 700; text-align: right; }
 .piano-control-kicker, .piano-chord-quality { color: #96978e; font-size: 7px; font-weight: 700; letter-spacing: .9px; }
 .piano-root-selection strong { color: var(--green-dark); font-family: Manrope, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; }
 .piano-root-selection > span:last-child { color: #96978e; font-size: 8px; }
@@ -265,6 +270,8 @@ h1 em { color: var(--green); font-weight: 500; }
   .session-progress-card { width: 195px; min-width: 195px; }
   .welcome-row { gap: 18px; }
   .focus-status { display: none; }
+  .piano-controls { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .piano-volume-control { width: min(100%, 320px); }
 }
 
 @media (max-width: 650px) {

@@ -47,6 +47,8 @@ const elements = {
   pianoRootLabel: document.querySelector('#piano-root-label'),
   pianoScaleLabel: document.querySelector('#piano-scale-label'),
   pianoChordButtons: document.querySelector('#piano-chord-buttons'),
+  pianoVolume: document.querySelector('#piano-volume'),
+  pianoVolumeValue: document.querySelector('#piano-volume-value'),
   pianoStatus: document.querySelector('#piano-status'),
   categoryBadge: document.querySelector('#category-badge'),
   questionCounter: document.querySelector('#question-counter'),
@@ -77,6 +79,7 @@ let playbackTimer;
 let playbackGeneration = 0;
 let cabinetEffectsPromise;
 let instrumentPlaybackGeneration = 0;
+let pianoVolumeGain;
 const instrumentSynths = new Set();
 const instrumentSynthTimers = new Set();
 
@@ -89,9 +92,9 @@ function loadCabinetEffects() {
   const mid = new Tone.Filter({ type: 'peaking', frequency: 1500, Q: Math.SQRT1_2, gain: 1.5 });
   const treble = new Tone.Filter({ type: 'highshelf', frequency: 3000, gain: -2 });
   const outputGain = new Tone.Gain(11.2);
-  distortion.chain(convolver, bass, mid, treble, outputGain, Tone.Destination);
+  distortion.chain(convolver, bass, mid, treble, outputGain);
 
-  const effects = { input: distortion, nodes: [distortion, convolver, bass, mid, treble, outputGain] };
+  const effects = { input: distortion, output: outputGain, nodes: [distortion, convolver, bass, mid, treble, outputGain] };
   cabinetEffectsPromise = convolver.load('/impulses/fox_ac30.wav')
     .then(() => effects)
     .catch((error) => {
@@ -128,6 +131,19 @@ function loadPianoSampler() {
   });
 
   return pianoSamplerPromise;
+}
+
+function getPianoVolumeGain() {
+  if (!pianoVolumeGain) {
+    pianoVolumeGain = new Tone.Gain(Number(elements.pianoVolume.value) / 100);
+  }
+  return pianoVolumeGain;
+}
+
+function connectCabinetOutput(effects, destination) {
+  effects.output.disconnect();
+  if (destination) effects.output.connect(destination);
+  else effects.output.toDestination();
 }
 
 function renderWorkspace() {
@@ -234,6 +250,7 @@ async function playPianoNotes(midiNotes, duration) {
   const generation = instrumentPlaybackGeneration;
   const noteNames = midiNotes.map(pianoToneNoteName);
   let cabinetInput;
+  let cabinetEffects;
   let sampler;
   let playbackNotice = '';
   elements.pianoStatus.textContent = 'Przygotowuję brzmienie…';
@@ -251,7 +268,8 @@ async function playPianoNotes(midiNotes, duration) {
 
   if (state.cabinetEnabled) {
     try {
-      cabinetInput = (await loadCabinetEffects()).input;
+      cabinetEffects = await loadCabinetEffects();
+      cabinetInput = cabinetEffects.input;
     } catch {
       if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
       state.cabinetEnabled = false;
@@ -269,10 +287,14 @@ async function playPianoNotes(midiNotes, duration) {
   if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
 
   const startAt = Tone.now() + 0.04;
+  const pianoOutput = getPianoVolumeGain();
+  pianoOutput.disconnect();
+  pianoOutput.toDestination();
+  if (cabinetEffects) connectCabinetOutput(cabinetEffects, pianoOutput);
+
   if (sampler) {
     sampler.disconnect();
-    if (cabinetInput) sampler.connect(cabinetInput);
-    else sampler.toDestination();
+    sampler.connect(cabinetInput ?? pianoOutput);
     sampler.triggerAttackRelease(noteNames, duration, startAt);
   } else {
     const synths = midiNotes.map(() => new Tone.PluckSynth({
@@ -282,8 +304,7 @@ async function playPianoNotes(midiNotes, duration) {
       volume: -10,
     }));
     synths.forEach((synth, index) => {
-      if (cabinetInput) synth.connect(cabinetInput);
-      else synth.toDestination();
+      synth.connect(cabinetInput ?? pianoOutput);
       const frequency = 440 * (2 ** ((midiNotes[index] - 69) / 12));
       synth.triggerAttack(frequency, startAt);
       synth.triggerRelease(startAt + duration);
@@ -457,6 +478,7 @@ async function playExercise() {
     try {
       const effects = await loadCabinetEffects();
       cabinetInput = effects.input;
+      connectCabinetOutput(effects);
     } catch {
       if (generation !== playbackGeneration || exercise !== state.exercise) return;
       state.cabinetEnabled = false;
@@ -586,6 +608,11 @@ elements.pianoKeyboard.addEventListener('click', (event) => {
   state.pianoRootMidi = Number(key.dataset.midi);
   updatePianoChordLabels();
   playPianoNotes([state.pianoRootMidi], 0.65);
+});
+elements.pianoVolume.addEventListener('input', () => {
+  const volume = Number(elements.pianoVolume.value);
+  elements.pianoVolumeValue.value = `${volume}%`;
+  pianoVolumeGain?.gain.rampTo(volume / 100, 0.03);
 });
 elements.playButton.addEventListener('click', playExercise);
 elements.continueButton.addEventListener('click', () => {

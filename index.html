@@ -209,6 +209,13 @@
                 <strong id="piano-root-label">C4</strong>
                 <span>Kliknij nutę, aby zmienić tonikę</span>
               </div>
+              <label class="piano-volume-control" for="piano-volume">
+                <span class="piano-control-kicker">GŁOŚNOŚĆ PIANINA</span>
+                <span class="piano-volume-row">
+                  <input class="piano-volume-slider" id="piano-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Głośność pianina" aria-describedby="piano-volume-value">
+                  <output class="piano-volume-value" id="piano-volume-value" for="piano-volume">100%</output>
+                </span>
+              </label>
             </div>
             <p class="piano-status" id="piano-status" aria-live="polite">Kliknij dowolny klawisz, aby zagrać.</p>
             <div class="piano-scroll" role="region" tabindex="0" aria-label="Klawiatura pianina, zakres C3–B5">
