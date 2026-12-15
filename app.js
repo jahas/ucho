@@ -48,9 +48,6 @@ const elements = {
   pianoScaleLabel: document.querySelector('#piano-scale-label'),
   pianoChordButtons: document.querySelector('#piano-chord-buttons'),
   pianoStatus: document.querySelector('#piano-status'),
-  pianoCabinetToggle: document.querySelector('#piano-cabinet-toggle'),
-  pianoCabinetToggleLabel: document.querySelector('#piano-cabinet-toggle-label'),
-  pianoCabinetToggleState: document.querySelector('#piano-cabinet-toggle-state'),
   categoryBadge: document.querySelector('#category-badge'),
   questionCounter: document.querySelector('#question-counter'),
   questionTitle: document.querySelector('#question-title'),
@@ -60,9 +57,6 @@ const elements = {
   audioDescription: document.querySelector('#audio-description'),
   audioStatus: document.querySelector('#audio-status'),
   audioPlayer: document.querySelector('#audio-player'),
-  cabinetToggle: document.querySelector('#cabinet-toggle'),
-  cabinetToggleLabel: document.querySelector('#cabinet-toggle-label'),
-  cabinetToggleState: document.querySelector('#cabinet-toggle-state'),
   playButton: document.querySelector('#play-button'),
   answerGrid: document.querySelector('#answer-grid'),
   feedback: document.querySelector('#feedback'),
@@ -134,31 +128,6 @@ function loadPianoSampler() {
   });
 
   return pianoSamplerPromise;
-}
-
-function updateCabinetToggle() {
-  const enabled = state.cabinetEnabled;
-  for (const control of [
-    {
-      button: elements.cabinetToggle,
-      label: elements.cabinetToggleLabel,
-      state: elements.cabinetToggleState,
-    },
-    {
-      button: elements.pianoCabinetToggle,
-      label: elements.pianoCabinetToggleLabel,
-      state: elements.pianoCabinetToggleState,
-    },
-  ]) {
-    control.button.setAttribute('aria-pressed', String(enabled));
-    control.button.setAttribute(
-      'aria-label',
-      `${enabled ? 'Wyłącz' : 'Włącz'} brzmienie wzmacniacza`,
-    );
-    control.button.classList.toggle('is-enabled', enabled);
-    control.label.textContent = enabled ? 'Wzmacniacz' : 'Czyste';
-    control.state.textContent = enabled ? 'ON' : 'OFF';
-  }
 }
 
 function renderWorkspace() {
@@ -286,7 +255,6 @@ async function playPianoNotes(midiNotes, duration) {
     } catch {
       if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
       state.cabinetEnabled = false;
-      updateCabinetToggle();
       playbackNotice = 'Wzmacniacz niedostępny; używam czystego brzmienia. ';
     }
   }
@@ -492,7 +460,6 @@ async function playExercise() {
     } catch {
       if (generation !== playbackGeneration || exercise !== state.exercise) return;
       state.cabinetEnabled = false;
-      updateCabinetToggle();
       playbackNotice = 'Nie udało się załadować IR — odtwarzam czyste brzmienie.';
     }
   }
@@ -613,20 +580,6 @@ document.querySelectorAll('[data-note-mode]').forEach((button) => {
     renderExercise();
   });
 });
-function toggleCabinetSound() {
-  stopPlayback();
-  stopPianoPlayback();
-  state.cabinetEnabled = !state.cabinetEnabled;
-  updateCabinetToggle();
-  const message = state.cabinetEnabled
-    ? 'Brzmienie wzmacniacza włączone'
-    : 'Czyste brzmienie włączone';
-  elements.audioStatus.textContent = message;
-  elements.pianoStatus.textContent = message;
-}
-
-elements.cabinetToggle.addEventListener('click', toggleCabinetSound);
-elements.pianoCabinetToggle.addEventListener('click', toggleCabinetSound);
 elements.pianoKeyboard.addEventListener('click', (event) => {
   const key = event.target.closest('.piano-key');
   if (!key) return;
@@ -648,5 +601,4 @@ document.addEventListener('keydown', (event) => {
 });
 
 createPianoKeyboard();
-updateCabinetToggle();
 renderExercise();

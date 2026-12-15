@@ -141,13 +141,6 @@ h1 em { color: var(--green); font-weight: 500; }
 .audio-player-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #ebebe5; }
 .audio-hint { min-width: 0; color: #9b9c93; font-size: 8px; }
 .audio-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; }
-.cabinet-toggle { display: inline-flex; min-height: 31px; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #e4e5dc; border-radius: 5px; background: #f7f7f2; color: #77796f; cursor: pointer; font-size: 8px; font-weight: 600; transition: background .18s, border-color .18s, color .18s; }
-.cabinet-toggle:hover { border-color: #bdcbb9; }
-.cabinet-toggle.is-enabled { border-color: #cbd9c6; background: #edf3e9; color: #486b4e; }
-.cabinet-toggle-dot { width: 6px; height: 6px; border-radius: 50%; background: #aaa99f; }
-.cabinet-toggle.is-enabled .cabinet-toggle-dot { background: #6c946c; box-shadow: 0 0 0 3px #dce9d7; }
-.cabinet-toggle-state { color: #9a9b91; font-size: 7px; font-weight: 700; letter-spacing: .5px; }
-.cabinet-toggle.is-enabled .cabinet-toggle-state { color: #628264; }
 .play-button { display: inline-flex; min-height: 31px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--green); color: white; cursor: pointer; font-size: 9px; font-weight: 600; transition: background .18s, transform .18s; }
 .play-button:hover { transform: translateY(-1px); background: var(--green-dark); }
 .play-button svg { width: 16px; height: 16px; }
@@ -212,7 +205,6 @@ h1 em { color: var(--green); font-weight: 500; }
 .piano-control-kicker, .piano-chord-quality { color: #96978e; font-size: 7px; font-weight: 700; letter-spacing: .9px; }
 .piano-root-selection strong { color: var(--green-dark); font-family: Manrope, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; }
 .piano-root-selection > span:last-child { color: #96978e; font-size: 8px; }
-.piano-actions { display: flex; align-items: center; gap: 12px; }
 .piano-chord-section { margin-top: 14px; padding-top: 15px; border-top: 1px solid #eeede7; }
 .piano-chord-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .piano-chord-heading > div { display: grid; gap: 4px; }
@@ -273,8 +265,6 @@ h1 em { color: var(--green); font-weight: 500; }
   .session-progress-card { width: 195px; min-width: 195px; }
   .welcome-row { gap: 18px; }
   .focus-status { display: none; }
-  .piano-controls { align-items: flex-start; flex-direction: column; gap: 15px; }
-  .piano-actions { width: 100%; justify-content: space-between; }
 }
 
 @media (max-width: 650px) {
@@ -323,7 +313,6 @@ h1 em { color: var(--green); font-weight: 500; }
   .piano-heading { margin-bottom: 18px; }
   .piano-heading > p:last-child { font-size: 10px; }
   .piano-card { padding: 15px 12px 13px; }
-  .piano-actions { align-items: flex-end; flex-direction: column; gap: 9px; }
   .piano-chord-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
   .piano-chord-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .piano-chord-button { padding: 8px; }
