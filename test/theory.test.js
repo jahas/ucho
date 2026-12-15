@@ -141,14 +141,25 @@ test('note-recognition examples leave more time to hear each note', () => {
   assert.ok(hard.audio.events[0].duration >= 1.1);
 });
 
-test('progressions contain playable triads and chord questions have two answers', () => {
+test('progressions contain triads and chord questions play the notes before the full chord', () => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const progression = createExercise('progressions');
     assert.ok(progression.audio.events.every((event) => event.notes.length === 3));
 
     const chord = createExercise('chords');
     assert.equal(chord.options.length, 2);
-    assert.equal(chord.audio.events[0].notes.length, 3);
+    assert.equal(chord.audio.events.length, 4);
+    const [root, third, fifth, fullChord] = chord.audio.events;
+    const sequentialNotes = [root, third, fifth].map((event) => {
+      assert.equal(event.notes.length, 1);
+      assert.ok(event.duration > 0);
+      return event.notes[0];
+    });
+
+    assert.ok(sequentialNotes[0] < sequentialNotes[1]);
+    assert.ok(sequentialNotes[1] < sequentialNotes[2]);
+    assert.deepEqual(fullChord.notes, sequentialNotes);
+    assert.ok(fullChord.duration > 0);
   }
 });
 

@@ -88,14 +88,22 @@ function createChordExercise(random) {
   const correct = isMajor
     ? { id: 'major', label: 'Durowy' }
     : { id: 'minor', label: 'Molowy' };
+  const notes = [60 + key.semitones, 60 + key.semitones + third, 60 + key.semitones + 7];
 
   return {
     category: 'chords',
     title: 'Czy słyszysz akord durowy czy molowy?',
-    instruction: 'Zwróć uwagę na brzmienie tercji w akordzie.',
-    audioDescription: 'Trójdźwięk do rozpoznania',
+    instruction: 'Najpierw usłyszysz składniki po kolei, potem cały akord. Zwróć uwagę na brzmienie tercji.',
+    audioDescription: 'Trójdźwięk — składniki po kolei, potem razem',
     audio: {
-      events: [{ notes: [60 + key.semitones, 60 + key.semitones + third, 60 + key.semitones + 7], duration: 1.15, gap: 0 }],
+      events: [
+        ...notes.map((note, index) => ({
+          notes: [note],
+          duration: 0.45,
+          gap: index === notes.length - 1 ? 0.25 : 0.1,
+        })),
+        { notes, duration: 1.15, gap: 0 },
+      ],
     },
     correct,
     options: [
