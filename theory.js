@@ -268,3 +268,29 @@ export function createExercise(categoryId, random = Math.random, options = {}) {
       return createProgressionExercise(random);
   }
 }
+
+function questionSignature(exercise) {
+  return JSON.stringify({
+    category: exercise.category,
+    answer: exercise.correct.id,
+    presentation: exercise.presentation ?? null,
+    difficulty: exercise.difficulty ?? null,
+    notes: exercise.audio.events.map((event) => event.notes),
+  });
+}
+
+export function createUnseenExercise(createCandidate, seenQuestions) {
+  let candidate;
+  for (let attempt = 0; attempt < 128; attempt += 1) {
+    candidate = createCandidate();
+    const signature = questionSignature(candidate);
+    if (seenQuestions.has(signature)) continue;
+
+    seenQuestions.add(signature);
+    return candidate;
+  }
+
+  // Some categories have small finite pools (for example, six scale keys).
+  // After enough retries, allow a repeat rather than blocking exercise flow.
+  return candidate;
+}

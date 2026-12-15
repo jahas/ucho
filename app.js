@@ -1,4 +1,9 @@
-import { CATEGORIES, createExercise } from './theory.js';
+import { CATEGORIES, createExercise, createUnseenExercise } from './theory.js';
+import {
+  createPianoSampleUrls,
+  pianoToneNoteName,
+  PIANO_SAMPLE_BASE_URL,
+} from './piano-samples.js';
 import * as Tone from 'tone';
 
 const SESSION_LENGTH = 10;
@@ -15,6 +20,7 @@ const state = {
   isComplete: false,
   cabinetEnabled: true,
 };
+const seenQuestions = new Set();
 
 const elements = {
   categoryBadge: document.querySelector('#category-badge'),
@@ -43,6 +49,8 @@ const elements = {
 };
 
 let activeSynths = [];
+let pianoSampler;
+let pianoSamplerPromise;
 let playbackTimer;
 let playbackGeneration = 0;
 let cabinetEffectsPromise;
@@ -70,6 +78,33 @@ function loadCabinetEffects() {
   return cabinetEffectsPromise;
 }
 
+function loadPianoSampler() {
+  if (pianoSampler) return Promise.resolve(pianoSampler);
+  if (pianoSamplerPromise) return pianoSamplerPromise;
+
+  let sampler;
+  pianoSamplerPromise = new Promise((resolve, reject) => {
+    sampler = new Tone.Sampler({
+      urls: createPianoSampleUrls(),
+      baseUrl: PIANO_SAMPLE_BASE_URL,
+      attack: 0.003,
+      release: 0.2,
+      volume: 4,
+      onload: () => resolve(sampler),
+      onerror: reject,
+    });
+  }).then((loadedSampler) => {
+    pianoSampler = loadedSampler;
+    return loadedSampler;
+  }).catch((error) => {
+    sampler?.dispose();
+    pianoSamplerPromise = undefined;
+    throw error;
+  });
+
+  return pianoSamplerPromise;
+}
+
 function updateCabinetToggle() {
   const enabled = state.cabinetEnabled;
   elements.cabinetToggle.setAttribute('aria-pressed', String(enabled));
@@ -88,10 +123,13 @@ function getCategory(categoryId) {
 
 function renderExercise() {
   const category = getCategory(state.category);
-  state.exercise = createExercise(state.category, Math.random, {
-    intervalMode: state.intervalMode,
-    noteMode: state.noteMode,
-  });
+  state.exercise = createUnseenExercise(
+    () => createExercise(state.category, Math.random, {
+      intervalMode: state.intervalMode,
+      noteMode: state.noteMode,
+    }),
+    seenQuestions,
+  );
   state.isAnswered = false;
   state.isComplete = false;
   elements.intervalModes.hidden = state.category !== 'intervals';
@@ -201,6 +239,7 @@ function submitAnswer(answerId) {
 function stopPlayback() {
   playbackGeneration += 1;
   window.clearTimeout(playbackTimer);
+  pianoSampler?.releaseAll();
   activeSynths.forEach((synth) => {
     try { synth.dispose(); } catch { /* Synth may have been disposed already. */ }
   });
@@ -244,17 +283,33 @@ async function playExercise() {
   }
   if (generation !== playbackGeneration || exercise !== state.exercise) return;
 
-  const voiceCount = Math.max(...exercise.audio.events.map((event) => event.notes.length));
-  activeSynths = Array.from({ length: voiceCount }, () => new Tone.PluckSynth({
-    dampening: 4200,
-    resonance: 0.995,
-    release: 0.12,
-    volume: -10,
-  }));
-  activeSynths.forEach((synth) => {
-    if (cabinetInput) synth.connect(cabinetInput);
-    else synth.toDestination();
-  });
+  let sampler;
+  elements.audioStatus.textContent = 'Ładowanie próbek fortepianu…';
+  try {
+    sampler = await loadPianoSampler();
+  } catch {
+    if (generation !== playbackGeneration || exercise !== state.exercise) return;
+    playbackNotice ??= 'Próbki fortepianu niedostępne — odtwarzam syntezowane brzmienie.';
+  }
+  if (generation !== playbackGeneration || exercise !== state.exercise) return;
+
+  if (sampler) {
+    sampler.disconnect();
+    if (cabinetInput) sampler.connect(cabinetInput);
+    else sampler.toDestination();
+  } else {
+    const voiceCount = Math.max(...exercise.audio.events.map((event) => event.notes.length));
+    activeSynths = Array.from({ length: voiceCount }, () => new Tone.PluckSynth({
+      dampening: 4200,
+      resonance: 0.995,
+      release: 0.12,
+      volume: -10,
+    }));
+    activeSynths.forEach((synth) => {
+      if (cabinetInput) synth.connect(cabinetInput);
+      else synth.toDestination();
+    });
+  }
 
   const now = Tone.now() + 0.04;
   let cursor = 0;
@@ -262,10 +317,14 @@ async function playExercise() {
     const duration = event.duration;
     const startAt = now + cursor;
     event.notes.forEach((midi, voiceIndex) => {
-      const synth = activeSynths[voiceIndex];
-      const frequency = 440 * (2 ** ((midi - 69) / 12));
-      synth.triggerAttack(frequency, startAt);
-      synth.triggerRelease(startAt + duration);
+      if (sampler) {
+        sampler.triggerAttackRelease(pianoToneNoteName(midi), duration, startAt);
+      } else {
+        const synth = activeSynths[voiceIndex];
+        const frequency = 440 * (2 ** ((midi - 69) / 12));
+        synth.triggerAttack(frequency, startAt);
+        synth.triggerRelease(startAt + duration);
+      }
     });
 
     cursor += duration + event.gap;
@@ -278,17 +337,19 @@ async function playExercise() {
   playbackTimer = window.setTimeout(() => {
     activeSynths.forEach((synth) => synth.dispose());
     activeSynths = [];
+    pianoSampler?.releaseAll();
     elements.audioPlayer.classList.remove('is-playing');
     elements.playButton.disabled = false;
     elements.playButton.querySelector('span').textContent = 'Odtwórz ponownie';
     elements.audioStatus.textContent = 'Możesz odsłuchiwać ponownie';
-  }, (cursor + 0.12) * 1000);
+  }, (cursor + 0.24) * 1000);
 }
 
 function startNewSession() {
   state.answered = 0;
   state.correct = 0;
   state.streak = 0;
+  seenQuestions.clear();
   renderExercise();
 }
 
@@ -299,6 +360,7 @@ document.querySelectorAll('.nav-item').forEach((button) => {
       state.answered = 0;
       state.correct = 0;
       state.streak = 0;
+      seenQuestions.clear();
     }
     renderExercise();
   });

@@ -1,8 +1,9 @@
 # Ucho — trening słuchu
 
-Lekka, polskojęzyczna aplikacja do codziennego treningu słuchu muzycznego. Działa w przeglądarce i używa Tone.js `PluckSynth` do syntezy szarpanej struny. Opcjonalny tryb wzmacniacza dodaje distortion, splot z IR kolumny Fox AC30 i korekcję EQ.
+Lekka, polskojęzyczna aplikacja do codziennego treningu słuchu muzycznego. Działa w przeglądarce i używa Tone.js `Sampler` z lokalnymi próbkami fortepianu; w razie błędu ładowania zachowuje syntetyczne brzmienie zastępcze. Opcjonalny tryb wzmacniacza dodaje distortion, splot z IR kolumny Fox AC30 i korekcję EQ.
 
 Próbka IR `public/impulses/fox_ac30.wav` pochodzi z projektu [JS Rocks](https://github.com/vitaliy-bobrov/js-rocks), na licencji MIT; kopię licencji i źródło opisano w `public/impulses/README.md`.
+Próbki fortepianu pochodzą z [rei2hu/piano-sounds](https://github.com/rei2hu/piano-sounds/tree/master/acoustic_grand_piano_hq) i są używane za zgodą autora; lokalny podzbiór oraz mapowanie nut opisano w `public/piano/README.md`.
 
 ## Uruchomienie
 

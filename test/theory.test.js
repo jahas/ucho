@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CATEGORIES, KEYS, createExercise } from '../theory.js';
+import { CATEGORIES, KEYS, createExercise, createUnseenExercise } from '../theory.js';
 
 test('generates a complete, playable exercise in every category', () => {
   for (const category of CATEGORIES) {
@@ -21,6 +21,42 @@ test('generates a complete, playable exercise in every category', () => {
       )));
     }
   }
+});
+
+test('exercise generation skips previously heard questions, ignoring option order', () => {
+  const makeExercise = (notes, options, presentation = 'ascending') => ({
+    category: 'intervals',
+    presentation,
+    correct: { id: 'perfect-fifth' },
+    audio: { events: notes.map((note) => ({ notes: [note] })) },
+    options,
+  });
+  const first = makeExercise([60, 67], ['Kwinta', 'Kwarta']);
+  const sameQuestion = makeExercise([60, 67], ['Kwarta', 'Kwinta']);
+  const differentQuestion = makeExercise([60, 65], ['Kwarta', 'Kwinta']);
+  const seen = new Set();
+
+  assert.strictEqual(createUnseenExercise(() => first, seen), first);
+  const candidates = [sameQuestion, differentQuestion];
+  assert.strictEqual(createUnseenExercise(() => candidates.shift(), seen), differentQuestion);
+  assert.equal(seen.size, 2);
+});
+
+test('exercise generation allows a repeat when its question pool is exhausted', () => {
+  const repeated = {
+    category: 'scales',
+    correct: { id: 'C' },
+    audio: { events: [{ notes: [60, 62, 64] }] },
+  };
+  const seen = new Set();
+  createUnseenExercise(() => repeated, seen);
+  let attempts = 0;
+
+  assert.strictEqual(createUnseenExercise(() => {
+    attempts += 1;
+    return repeated;
+  }, seen), repeated);
+  assert.equal(attempts, 128);
 });
 
 test('scale exercises use exactly the requested six tonics', () => {
