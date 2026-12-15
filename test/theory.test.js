@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   CATEGORIES,
   KEYS,
+  createAeolianTriads,
   createExercise,
   createIonianTriads,
   createTriadNotes,
@@ -48,6 +49,21 @@ test('creates the seven Ionian triads, including the diminished leading-tone cho
     { degree: 'vii°', quality: 'diminished', notes: [71, 74, 77] },
   ]);
   assert.deepEqual(createIonianTriads(61)[0].notes, [61, 65, 68]);
+});
+
+test('creates the seven Aeolian triads, including the diminished supertonic', () => {
+  const triads = createAeolianTriads(60);
+
+  assert.deepEqual(triads, [
+    { degree: 'i', quality: 'minor', notes: [60, 63, 67] },
+    { degree: 'ii°', quality: 'diminished', notes: [62, 65, 68] },
+    { degree: 'III', quality: 'major', notes: [63, 67, 70] },
+    { degree: 'iv', quality: 'minor', notes: [65, 68, 72] },
+    { degree: 'v', quality: 'minor', notes: [67, 70, 74] },
+    { degree: 'VI', quality: 'major', notes: [68, 72, 75] },
+    { degree: 'VII', quality: 'major', notes: [70, 74, 77] },
+  ]);
+  assert.deepEqual(createAeolianTriads(69)[0].notes, [69, 72, 76]);
 });
 
 test('exercise generation skips previously heard questions, ignoring option order', () => {

@@ -1,5 +1,6 @@
 import {
   CATEGORIES,
+  createAeolianTriads,
   createExercise,
   createIonianTriads,
   createUnseenExercise,
@@ -47,6 +48,8 @@ const elements = {
   pianoRootLabel: document.querySelector('#piano-root-label'),
   pianoScaleLabel: document.querySelector('#piano-scale-label'),
   pianoChordButtons: document.querySelector('#piano-chord-buttons'),
+  pianoAeolianScaleLabel: document.querySelector('#piano-aeolian-scale-label'),
+  pianoAeolianChordButtons: document.querySelector('#piano-aeolian-chord-buttons'),
   pianoVolume: document.querySelector('#piano-volume'),
   pianoVolumeValue: document.querySelector('#piano-volume-value'),
   pianoStatus: document.querySelector('#piano-status'),
@@ -164,11 +167,22 @@ function renderWorkspace() {
 function updatePianoChordLabels() {
   const rootName = pianoToneNoteName(state.pianoRootMidi);
   const scaleRootName = rootName.replace(/-?\d+$/, '');
-  const triads = createIonianTriads(state.pianoRootMidi);
 
   elements.pianoRootLabel.textContent = rootName;
   elements.pianoScaleLabel.textContent = `Gama jońska ${scaleRootName}-dur`;
-  elements.pianoChordButtons.replaceChildren(...triads.map((triad) => {
+  elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${scaleRootName}-moll`;
+  renderPianoChordButtons(elements.pianoChordButtons, createIonianTriads(state.pianoRootMidi));
+  renderPianoChordButtons(elements.pianoAeolianChordButtons, createAeolianTriads(state.pianoRootMidi));
+
+  elements.pianoKeyboard.querySelectorAll('.piano-key').forEach((key) => {
+    const isRoot = Number(key.dataset.midi) === state.pianoRootMidi;
+    key.classList.toggle('is-tonic', isRoot);
+    key.setAttribute('aria-pressed', String(isRoot));
+  });
+}
+
+function renderPianoChordButtons(container, triads) {
+  container.replaceChildren(...triads.map((triad) => {
     const noteNames = triad.notes.map(pianoToneNoteName);
     const chordRootName = noteNames[0];
     const suffix = TRIAD_QUALITY_SUFFIXES[triad.quality];
@@ -192,12 +206,6 @@ function updatePianoChordLabels() {
     button.addEventListener('click', () => playPianoNotes(triad.notes, 1.05));
     return button;
   }));
-
-  elements.pianoKeyboard.querySelectorAll('.piano-key').forEach((key) => {
-    const isRoot = Number(key.dataset.midi) === state.pianoRootMidi;
-    key.classList.toggle('is-tonic', isRoot);
-    key.setAttribute('aria-pressed', String(isRoot));
-  });
 }
 
 function createPianoKeyboard() {

@@ -16,6 +16,7 @@ export const CATEGORIES = [
 ];
 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+const AEOLIAN_SCALE = [0, 2, 3, 5, 7, 8, 10, 12];
 const IONIAN_TRIADS = [
   { degree: 'I', quality: 'major' },
   { degree: 'ii', quality: 'minor' },
@@ -24,6 +25,15 @@ const IONIAN_TRIADS = [
   { degree: 'V', quality: 'major' },
   { degree: 'vi', quality: 'minor' },
   { degree: 'vii°', quality: 'diminished' },
+];
+const AEOLIAN_TRIADS = [
+  { degree: 'i', quality: 'minor' },
+  { degree: 'ii°', quality: 'diminished' },
+  { degree: 'III', quality: 'major' },
+  { degree: 'iv', quality: 'minor' },
+  { degree: 'v', quality: 'minor' },
+  { degree: 'VI', quality: 'major' },
+  { degree: 'VII', quality: 'major' },
 ];
 const CHROMATIC_NOTES = [
   { id: '0', label: 'C', semitones: 0 },
@@ -82,11 +92,11 @@ function answerOptions(correct, choices, random, count = 4) {
   return shuffle([correct, ...distractors], random);
 }
 
-function chordForDegree(tonicMidi, degree) {
+function chordForDegree(tonicMidi, degree, scale = MAJOR_SCALE) {
   return [0, 2, 4].map((step) => {
     const scaleStep = degree + step;
     const octave = Math.floor(scaleStep / 7);
-    return tonicMidi + MAJOR_SCALE[scaleStep % 7] + 12 * octave;
+    return tonicMidi + scale[scaleStep % 7] + 12 * octave;
   });
 }
 
@@ -102,13 +112,21 @@ export function createTriadNotes(rootMidi, quality) {
 }
 
 export function createIonianTriads(rootMidi) {
+  return createModeTriads(rootMidi, IONIAN_TRIADS, MAJOR_SCALE, 'Ionian');
+}
+
+export function createAeolianTriads(rootMidi) {
+  return createModeTriads(rootMidi, AEOLIAN_TRIADS, AEOLIAN_SCALE, 'Aeolian');
+}
+
+function createModeTriads(rootMidi, triads, scale, modeName) {
   if (!Number.isInteger(rootMidi) || rootMidi < 0 || rootMidi > 110) {
-    throw new RangeError(`Ionian tonic must be a MIDI note between 0 and 110, received ${rootMidi}`);
+    throw new RangeError(`${modeName} tonic must be a MIDI note between 0 and 110, received ${rootMidi}`);
   }
 
-  return IONIAN_TRIADS.map((triad, degreeIndex) => ({
+  return triads.map((triad, degreeIndex) => ({
     ...triad,
-    notes: chordForDegree(rootMidi, degreeIndex),
+    notes: chordForDegree(rootMidi, degreeIndex, scale),
   }));
 }
 
