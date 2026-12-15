@@ -16,6 +16,15 @@ export const CATEGORIES = [
 ];
 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+const IONIAN_TRIADS = [
+  { degree: 'I', quality: 'major' },
+  { degree: 'ii', quality: 'minor' },
+  { degree: 'iii', quality: 'minor' },
+  { degree: 'IV', quality: 'major' },
+  { degree: 'V', quality: 'major' },
+  { degree: 'vi', quality: 'minor' },
+  { degree: 'vii°', quality: 'diminished' },
+];
 const CHROMATIC_NOTES = [
   { id: '0', label: 'C', semitones: 0 },
   { id: '1', label: 'C♯', semitones: 1 },
@@ -90,6 +99,17 @@ export function createTriadNotes(rootMidi, quality) {
   if (third === undefined) throw new TypeError(`Unsupported triad quality: ${quality}`);
 
   return [rootMidi, rootMidi + third, rootMidi + 7];
+}
+
+export function createIonianTriads(rootMidi) {
+  if (!Number.isInteger(rootMidi) || rootMidi < 0 || rootMidi > 110) {
+    throw new RangeError(`Ionian tonic must be a MIDI note between 0 and 110, received ${rootMidi}`);
+  }
+
+  return IONIAN_TRIADS.map((triad, degreeIndex) => ({
+    ...triad,
+    notes: chordForDegree(rootMidi, degreeIndex),
+  }));
 }
 
 function createChordExercise(random) {

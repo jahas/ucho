@@ -213,8 +213,13 @@ h1 em { color: var(--green); font-weight: 500; }
 .piano-root-selection strong { color: var(--green-dark); font-family: Manrope, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; }
 .piano-root-selection > span:last-child { color: #96978e; font-size: 8px; }
 .piano-actions { display: flex; align-items: center; gap: 12px; }
-.piano-chord-buttons { display: flex; gap: 8px; }
-.piano-chord-button { display: grid; min-width: 136px; gap: 4px; padding: 9px 12px; border: 1px solid #d9e4d5; border-radius: 7px; background: #edf3e9; color: #45664b; cursor: pointer; text-align: left; transition: transform .16s, border-color .16s, background .16s; }
+.piano-chord-section { margin-top: 14px; padding-top: 15px; border-top: 1px solid #eeede7; }
+.piano-chord-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.piano-chord-heading > div { display: grid; gap: 4px; }
+.piano-chord-heading strong { color: #55594f; font-size: 11px; }
+.piano-chord-heading > span { color: #96978e; font-size: 8px; }
+.piano-chord-buttons { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.piano-chord-button { display: grid; min-width: 0; gap: 5px; padding: 9px 8px; border: 1px solid #d9e4d5; border-radius: 7px; background: #edf3e9; color: #45664b; cursor: pointer; text-align: left; transition: transform .16s, border-color .16s, background .16s; }
 .piano-chord-button:hover { transform: translateY(-1px); border-color: #9bb398; background: #e5eee1; }
 .piano-chord-button:active { transform: translateY(0); }
 .piano-chord-button strong { font-size: 11px; font-weight: 700; }
@@ -222,6 +227,9 @@ h1 em { color: var(--green); font-weight: 500; }
 .piano-chord-button.is-minor { border-color: #eadbd4; background: #f7efeb; color: #946b5e; }
 .piano-chord-button.is-minor:hover { border-color: #d7b4a6; background: #f4e8e2; }
 .piano-chord-button.is-minor small, .piano-chord-button.is-minor .piano-chord-quality { color: #a48276; }
+.piano-chord-button.is-diminished { border-color: #ddd9e7; background: #f1eff5; color: #655b78; }
+.piano-chord-button.is-diminished:hover { border-color: #bbb1d0; background: #eae7f1; }
+.piano-chord-button.is-diminished small, .piano-chord-button.is-diminished .piano-chord-quality { color: #817793; }
 .piano-status { min-height: 17px; margin: 19px 0 7px; color: #8e9186; font-size: 9px; }
 .piano-scroll { overflow-x: auto; padding: 12px 1px 15px; overscroll-behavior-x: contain; scrollbar-color: #cbd6c5 #f2f2ec; scrollbar-width: thin; }
 .piano-keyboard { position: relative; display: flex; width: 100%; min-width: 840px; height: 220px; user-select: none; touch-action: pan-x; }
@@ -249,6 +257,7 @@ h1 em { color: var(--green); font-weight: 500; }
   .exercise-card { padding-right: 19px; padding-left: 19px; }
   .audio-description { min-width: 117px; }
   .waveform { gap: 2px; }
+  .piano-chord-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 850px) {
@@ -315,8 +324,9 @@ h1 em { color: var(--green); font-weight: 500; }
   .piano-heading > p:last-child { font-size: 10px; }
   .piano-card { padding: 15px 12px 13px; }
   .piano-actions { align-items: flex-end; flex-direction: column; gap: 9px; }
-  .piano-chord-buttons { width: 100%; }
-  .piano-chord-button { min-width: 0; flex: 1 1 0; padding: 8px; }
+  .piano-chord-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .piano-chord-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .piano-chord-button { padding: 8px; }
   .piano-keyboard { height: 195px; }
   .piano-card-footer { font-size: 7px; }
 }

@@ -4,6 +4,7 @@ import {
   CATEGORIES,
   KEYS,
   createExercise,
+  createIonianTriads,
   createTriadNotes,
   createUnseenExercise,
 } from '../theory.js';
@@ -32,6 +33,21 @@ test('generates a complete, playable exercise in every category', () => {
 test('creates major and minor triads from the selected root', () => {
   assert.deepEqual(createTriadNotes(60, 'major'), [60, 64, 67]);
   assert.deepEqual(createTriadNotes(60, 'minor'), [60, 63, 67]);
+});
+
+test('creates the seven Ionian triads, including the diminished leading-tone chord', () => {
+  const triads = createIonianTriads(60);
+
+  assert.deepEqual(triads, [
+    { degree: 'I', quality: 'major', notes: [60, 64, 67] },
+    { degree: 'ii', quality: 'minor', notes: [62, 65, 69] },
+    { degree: 'iii', quality: 'minor', notes: [64, 67, 71] },
+    { degree: 'IV', quality: 'major', notes: [65, 69, 72] },
+    { degree: 'V', quality: 'major', notes: [67, 71, 74] },
+    { degree: 'vi', quality: 'minor', notes: [69, 72, 76] },
+    { degree: 'vii°', quality: 'diminished', notes: [71, 74, 77] },
+  ]);
+  assert.deepEqual(createIonianTriads(61)[0].notes, [61, 65, 68]);
 });
 
 test('exercise generation skips previously heard questions, ignoring option order', () => {

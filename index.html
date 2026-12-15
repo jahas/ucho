@@ -204,15 +204,15 @@
           <div class="piano-heading">
             <p class="eyebrow"><span class="eyebrow-line"></span> WŁASNA PRZESTRZEŃ DO GRANIA</p>
             <h1 id="piano-title">Pianino i akordy</h1>
-            <p>Graj pojedyncze dźwięki albo wybierz tonikę na klawiaturze i posłuchaj akordu durowego lub molowego.</p>
+            <p>Graj pojedyncze dźwięki. Kliknięta nuta wyznacza tonikę, a przyciski poniżej zagrają siedem trójdźwięków jej skali jońskiej.</p>
           </div>
 
           <section class="piano-card" aria-label="Wirtualne pianino">
             <div class="piano-controls">
               <div class="piano-root-selection">
-                <span class="piano-control-kicker">TONIKA AKORDÓW</span>
+                <span class="piano-control-kicker">TONIKA GAMY JOŃSKIEJ</span>
                 <strong id="piano-root-label">C4</strong>
-                <span>Kliknij klawisz, aby zmienić tonikę</span>
+                <span>Kliknij nutę, aby zmienić tonikę</span>
               </div>
               <div class="piano-actions">
                 <button class="cabinet-toggle is-enabled" id="piano-cabinet-toggle" type="button" aria-label="Wyłącz brzmienie wzmacniacza" aria-pressed="true">
@@ -220,23 +220,21 @@
                   <span id="piano-cabinet-toggle-label">Wzmacniacz</span>
                   <span class="cabinet-toggle-state" id="piano-cabinet-toggle-state">ON</span>
                 </button>
-                <div class="piano-chord-buttons" role="group" aria-label="Graj akord na wybranej tonice">
-                  <button class="piano-chord-button" id="piano-major-button" data-quality="major" type="button" aria-label="Zagraj akord durowy C4">
-                    <span class="piano-chord-quality">DUROWY</span>
-                    <strong id="piano-major-label">C4 dur</strong>
-                    <small id="piano-major-notes">C4 · E4 · G4</small>
-                  </button>
-                  <button class="piano-chord-button is-minor" id="piano-minor-button" data-quality="minor" type="button" aria-label="Zagraj akord molowy C4">
-                    <span class="piano-chord-quality">MOLOWY</span>
-                    <strong id="piano-minor-label">C4 moll</strong>
-                    <small id="piano-minor-notes">C4 · D♯4 · G4</small>
-                  </button>
-                </div>
               </div>
             </div>
             <p class="piano-status" id="piano-status" aria-live="polite">Kliknij dowolny klawisz, aby zagrać.</p>
             <div class="piano-scroll" role="region" tabindex="0" aria-label="Klawiatura pianina, zakres C3–B5">
               <div class="piano-keyboard" id="piano-keyboard" role="group" aria-label="Klawisze pianina od C3 do B5"></div>
+            </div>
+            <div class="piano-chord-section">
+              <div class="piano-chord-heading">
+                <div>
+                  <span class="piano-control-kicker">AKORDY GAMY JOŃSKIEJ</span>
+                  <strong id="piano-scale-label">Gama jońska C-dur</strong>
+                </div>
+                <span>Wybierz stopień, aby zagrać trójdźwięk</span>
+              </div>
+              <div class="piano-chord-buttons" id="piano-chord-buttons" role="group" aria-label="Siedem trójdźwięków gamy jońskiej"></div>
             </div>
             <div class="piano-card-footer"><span>Zakres: C3–B5</span><span>Klawisz ustawia tonikę akordów</span></div>
           </section>

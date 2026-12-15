@@ -1,7 +1,7 @@
 import {
   CATEGORIES,
   createExercise,
-  createTriadNotes,
+  createIonianTriads,
   createUnseenExercise,
 } from './theory.js';
 import {
@@ -16,6 +16,12 @@ import * as Tone from 'tone';
 const SESSION_LENGTH = 10;
 const LETTERS = ['A', 'B', 'C', 'D'];
 const WHITE_PITCH_CLASSES = new Set([0, 2, 4, 5, 7, 9, 11]);
+const TRIAD_QUALITY_LABELS = {
+  major: 'DUROWY',
+  minor: 'MOLOWY',
+  diminished: 'ZMNIEJSZONY',
+};
+const TRIAD_QUALITY_SUFFIXES = { major: 'dur', minor: 'moll', diminished: 'zmniejszony' };
 const state = {
   view: 'quiz',
   category: 'progressions',
@@ -39,16 +45,12 @@ const elements = {
   newSessionButton: document.querySelector('#new-session-button'),
   pianoKeyboard: document.querySelector('#piano-keyboard'),
   pianoRootLabel: document.querySelector('#piano-root-label'),
+  pianoScaleLabel: document.querySelector('#piano-scale-label'),
+  pianoChordButtons: document.querySelector('#piano-chord-buttons'),
   pianoStatus: document.querySelector('#piano-status'),
   pianoCabinetToggle: document.querySelector('#piano-cabinet-toggle'),
   pianoCabinetToggleLabel: document.querySelector('#piano-cabinet-toggle-label'),
   pianoCabinetToggleState: document.querySelector('#piano-cabinet-toggle-state'),
-  pianoMajorButton: document.querySelector('#piano-major-button'),
-  pianoMajorLabel: document.querySelector('#piano-major-label'),
-  pianoMajorNotes: document.querySelector('#piano-major-notes'),
-  pianoMinorButton: document.querySelector('#piano-minor-button'),
-  pianoMinorLabel: document.querySelector('#piano-minor-label'),
-  pianoMinorNotes: document.querySelector('#piano-minor-notes'),
   categoryBadge: document.querySelector('#category-badge'),
   questionCounter: document.querySelector('#question-counter'),
   questionTitle: document.querySelector('#question-title'),
@@ -176,16 +178,35 @@ function renderWorkspace() {
 
 function updatePianoChordLabels() {
   const rootName = pianoToneNoteName(state.pianoRootMidi);
-  const majorNotes = createTriadNotes(state.pianoRootMidi, 'major');
-  const minorNotes = createTriadNotes(state.pianoRootMidi, 'minor');
+  const scaleRootName = rootName.replace(/-?\d+$/, '');
+  const triads = createIonianTriads(state.pianoRootMidi);
 
   elements.pianoRootLabel.textContent = rootName;
-  elements.pianoMajorLabel.textContent = `${rootName} dur`;
-  elements.pianoMajorNotes.textContent = majorNotes.map(pianoToneNoteName).join(' · ');
-  elements.pianoMajorButton.setAttribute('aria-label', `Zagraj akord durowy ${rootName}`);
-  elements.pianoMinorLabel.textContent = `${rootName} moll`;
-  elements.pianoMinorNotes.textContent = minorNotes.map(pianoToneNoteName).join(' · ');
-  elements.pianoMinorButton.setAttribute('aria-label', `Zagraj akord molowy ${rootName}`);
+  elements.pianoScaleLabel.textContent = `Gama jońska ${scaleRootName}-dur`;
+  elements.pianoChordButtons.replaceChildren(...triads.map((triad) => {
+    const noteNames = triad.notes.map(pianoToneNoteName);
+    const chordRootName = noteNames[0];
+    const suffix = TRIAD_QUALITY_SUFFIXES[triad.quality];
+    const button = document.createElement('button');
+    button.className = `piano-chord-button${triad.quality === 'minor' ? ' is-minor' : ''}${triad.quality === 'diminished' ? ' is-diminished' : ''}`;
+    button.type = 'button';
+    button.dataset.quality = triad.quality;
+    button.setAttribute(
+      'aria-label',
+      `Zagraj ${triad.degree}, akord ${chordRootName} ${suffix}: ${noteNames.join(', ')}`,
+    );
+
+    const degree = document.createElement('span');
+    degree.className = 'piano-chord-quality';
+    degree.textContent = `${triad.degree} · ${TRIAD_QUALITY_LABELS[triad.quality]}`;
+    const name = document.createElement('strong');
+    name.textContent = `${chordRootName} ${suffix}`;
+    const notes = document.createElement('small');
+    notes.textContent = noteNames.join(' · ');
+    button.append(degree, name, notes);
+    button.addEventListener('click', () => playPianoNotes(triad.notes, 1.05));
+    return button;
+  }));
 
   elements.pianoKeyboard.querySelectorAll('.piano-key').forEach((key) => {
     const isRoot = Number(key.dataset.midi) === state.pianoRootMidi;
@@ -612,11 +633,6 @@ elements.pianoKeyboard.addEventListener('click', (event) => {
   state.pianoRootMidi = Number(key.dataset.midi);
   updatePianoChordLabels();
   playPianoNotes([state.pianoRootMidi], 0.65);
-});
-[elements.pianoMajorButton, elements.pianoMinorButton].forEach((button) => {
-  button.addEventListener('click', () => {
-    playPianoNotes(createTriadNotes(state.pianoRootMidi, button.dataset.quality), 1.05);
-  });
 });
 elements.playButton.addEventListener('click', playExercise);
 elements.continueButton.addEventListener('click', () => {
