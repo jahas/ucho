@@ -1,8 +1,8 @@
-export const PIANO_SAMPLE_BASE_URL = '/piano/acoustic_grand_piano_hq/';
+export const PIANO_SAMPLE_BASE_URL = '/piano/piano-mp3/';
 export const PIANO_SAMPLE_MIN_MIDI = 48;
 export const PIANO_SAMPLE_MAX_MIDI = 83;
 
-const NOTE_NAMES = ['c', 'cs', 'd', 'ds', 'e', 'f', 'fs', 'g', 'gs', 'a', 'as', 'b'];
+const SAMPLE_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const TONE_NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 function validateSampleMidi(midi) {
@@ -21,9 +21,8 @@ export function pianoSampleFilename(midi) {
   validateSampleMidi(midi);
 
   const pitchClass = midi % 12;
-  // This sound pack labels octaves one lower than Tone.js (its A-1 is MIDI A0).
-  const octave = Math.floor(midi / 12) - 2;
-  return `${NOTE_NAMES[pitchClass]}${octave}.mp3`;
+  const octave = Math.floor(midi / 12) - 1;
+  return `${SAMPLE_NOTE_NAMES[pitchClass]}${octave}.mp3`;
 }
 
 export function pianoToneNoteName(midi) {

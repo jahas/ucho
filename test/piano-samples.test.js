@@ -16,10 +16,10 @@ test('piano sample map covers the complete exercise range with correct octave la
   const urls = createPianoSampleUrls();
 
   assert.equal(Object.keys(urls).length, PIANO_SAMPLE_MAX_MIDI - PIANO_SAMPLE_MIN_MIDI + 1);
-  assert.equal(urls[48], 'c2.mp3');
-  assert.equal(urls[60], 'c3.mp3');
-  assert.equal(urls[83], 'b4.mp3');
-  assert.equal(pianoSampleFilename(61), 'cs3.mp3');
+  assert.equal(urls[48], 'C3.mp3');
+  assert.equal(urls[60], 'C4.mp3');
+  assert.equal(urls[83], 'B5.mp3');
+  assert.equal(pianoSampleFilename(61), 'Db4.mp3');
   assert.equal(pianoToneNoteName(48), 'C3');
   assert.equal(pianoToneNoteName(60), 'C4');
   assert.equal(pianoToneNoteName(61), 'C#4');
