@@ -36,6 +36,8 @@ const state = {
   isComplete: false,
   cabinetEnabled: true,
   pianoRootMidi: 60,
+  pianoScaleRoots: { ionian: null, aeolian: null },
+  playbackSpeed: 1,
 };
 const seenQuestions = new Set();
 
@@ -44,6 +46,8 @@ const elements = {
   pianoView: document.querySelector('#piano-view'),
   workspaceTitle: document.querySelector('#workspace-title'),
   newSessionButton: document.querySelector('#new-session-button'),
+  playbackSpeed: document.querySelector('#playback-speed'),
+  playbackSpeedValue: document.querySelector('#playback-speed-value'),
   pianoKeyboard: document.querySelector('#piano-keyboard'),
   pianoRootLabel: document.querySelector('#piano-root-label'),
   pianoScaleLabel: document.querySelector('#piano-scale-label'),
@@ -149,6 +153,14 @@ function connectCabinetOutput(effects, destination) {
   else effects.output.toDestination();
 }
 
+function updatePlaybackSpeed() {
+  state.playbackSpeed = Number(elements.playbackSpeed.value);
+  elements.playbackSpeedValue.value = `${state.playbackSpeed.toLocaleString('pl-PL', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}×`;
+}
+
 function renderWorkspace() {
   const pianoIsActive = state.view === 'piano';
   elements.quizView.hidden = pianoIsActive;
@@ -165,19 +177,36 @@ function renderWorkspace() {
 }
 
 function updatePianoChordLabels() {
-  const rootName = pianoToneNoteName(state.pianoRootMidi);
-  const scaleRootName = rootName.replace(/-?\d+$/, '');
+  const ionianRootMidi = state.pianoScaleRoots.ionian ?? state.pianoRootMidi;
+  const aeolianRootMidi = state.pianoScaleRoots.aeolian ?? state.pianoRootMidi;
+  const ionianRootName = pianoToneNoteName(ionianRootMidi);
+  const aeolianRootName = pianoToneNoteName(aeolianRootMidi);
 
-  elements.pianoRootLabel.textContent = rootName;
-  elements.pianoScaleLabel.textContent = `Gama jońska ${scaleRootName}-dur`;
-  elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${scaleRootName}-moll`;
-  renderPianoChordButtons(elements.pianoChordButtons, createIonianTriads(state.pianoRootMidi));
-  renderPianoChordButtons(elements.pianoAeolianChordButtons, createAeolianTriads(state.pianoRootMidi));
+  elements.pianoRootLabel.textContent = pianoToneNoteName(state.pianoRootMidi);
+  elements.pianoScaleLabel.textContent = `Gama jońska ${ionianRootName.replace(/-?\d+$/, '')}-dur`;
+  elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${aeolianRootName.replace(/-?\d+$/, '')}-moll`;
+  renderPianoChordButtons(elements.pianoChordButtons, createIonianTriads(ionianRootMidi));
+  renderPianoChordButtons(elements.pianoAeolianChordButtons, createAeolianTriads(aeolianRootMidi));
+  updatePianoScaleLockButtons();
 
   elements.pianoKeyboard.querySelectorAll('.piano-key').forEach((key) => {
     const isRoot = Number(key.dataset.midi) === state.pianoRootMidi;
     key.classList.toggle('is-tonic', isRoot);
     key.setAttribute('aria-pressed', String(isRoot));
+  });
+}
+
+function updatePianoScaleLockButtons() {
+  document.querySelectorAll('[data-scale-lock]').forEach((button) => {
+    const scale = button.dataset.scaleLock;
+    const isLocked = state.pianoScaleRoots[scale] !== null;
+    const action = isLocked ? 'Odblokuj' : 'Zablokuj';
+    const scaleName = scale === 'ionian' ? 'jońskiej' : 'eolskiej';
+
+    button.textContent = action;
+    button.setAttribute('aria-pressed', String(isLocked));
+    button.setAttribute('aria-label', `${action} akordy gamy ${scaleName}`);
+    button.classList.toggle('is-locked', isLocked);
   });
 }
 
@@ -294,6 +323,8 @@ async function playPianoNotes(midiNotes, duration) {
 
   if (generation !== instrumentPlaybackGeneration || state.view !== 'piano') return;
 
+  const playbackSpeed = state.playbackSpeed;
+  const scaledDuration = duration / playbackSpeed;
   const startAt = Tone.now() + 0.04;
   const pianoOutput = getPianoVolumeGain();
   pianoOutput.disconnect();
@@ -303,7 +334,7 @@ async function playPianoNotes(midiNotes, duration) {
   if (sampler) {
     sampler.disconnect();
     sampler.connect(cabinetInput ?? pianoOutput);
-    sampler.triggerAttackRelease(noteNames, duration, startAt);
+    sampler.triggerAttackRelease(noteNames, scaledDuration, startAt);
   } else {
     const synths = midiNotes.map(() => new Tone.PluckSynth({
       dampening: 4200,
@@ -315,7 +346,7 @@ async function playPianoNotes(midiNotes, duration) {
       synth.connect(cabinetInput ?? pianoOutput);
       const frequency = 440 * (2 ** ((midiNotes[index] - 69) / 12));
       synth.triggerAttack(frequency, startAt);
-      synth.triggerRelease(startAt + duration);
+      synth.triggerRelease(startAt + scaledDuration);
       instrumentSynths.add(synth);
     });
     let timer;
@@ -325,7 +356,7 @@ async function playPianoNotes(midiNotes, duration) {
         instrumentSynths.delete(synth);
       });
       instrumentSynthTimers.delete(timer);
-    }, (duration + 0.24) * 1000);
+    }, (scaledDuration + 0.24) * 1000);
     instrumentSynthTimers.add(timer);
   }
 
@@ -412,12 +443,21 @@ function updateStats() {
     : `Trafność: ${percentage}% · odpowiedzi: ${state.answered}`;
 }
 
+function getAnswerExplanation(exercise) {
+  if (exercise.category !== 'chords') return exercise.explanation;
+
+  const lastAudioEvent = exercise.audio.events[exercise.audio.events.length - 1];
+  const playedNotes = lastAudioEvent.notes.map(pianoToneNoteName).join(' · ');
+  return `${exercise.explanation} Zagrane dźwięki: ${playedNotes}.`;
+}
+
 function submitAnswer(answerId) {
   if (state.isAnswered) return;
   playbackGeneration += 1;
   state.isAnswered = true;
   state.answered += 1;
   const isCorrect = answerId === state.exercise.correct.id;
+  const explanation = getAnswerExplanation(state.exercise);
   const buttons = [...elements.answerGrid.querySelectorAll('.answer-option')];
 
   buttons.forEach((button) => {
@@ -430,11 +470,11 @@ function submitAnswer(answerId) {
   if (isCorrect) {
     state.correct += 1;
     state.streak += 1;
-    elements.feedback.textContent = `Dobrze! ${state.exercise.explanation}`;
+    elements.feedback.textContent = `Dobrze! ${explanation}`;
     elements.feedback.classList.remove('is-incorrect');
   } else {
     state.streak = 0;
-    elements.feedback.textContent = `Jeszcze nie tym razem. ${state.exercise.explanation}`;
+    elements.feedback.textContent = `Jeszcze nie tym razem. ${explanation}`;
     elements.feedback.classList.add('is-incorrect');
   }
 
@@ -524,9 +564,11 @@ async function playExercise() {
   }
 
   const now = Tone.now() + 0.04;
+  const playbackSpeed = state.playbackSpeed;
   let cursor = 0;
   for (const event of exercise.audio.events) {
-    const duration = event.duration;
+    const duration = event.duration / playbackSpeed;
+    const gap = event.gap / playbackSpeed;
     const startAt = now + cursor;
     event.notes.forEach((midi, voiceIndex) => {
       if (sampler) {
@@ -539,7 +581,7 @@ async function playExercise() {
       }
     });
 
-    cursor += duration + event.gap;
+    cursor += duration + gap;
   }
 
   elements.audioPlayer.classList.add('is-playing');
@@ -617,11 +659,21 @@ elements.pianoKeyboard.addEventListener('click', (event) => {
   updatePianoChordLabels();
   playPianoNotes([state.pianoRootMidi], 0.65);
 });
+document.querySelectorAll('[data-scale-lock]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const scale = button.dataset.scaleLock;
+    state.pianoScaleRoots[scale] = state.pianoScaleRoots[scale] === null
+      ? state.pianoRootMidi
+      : null;
+    updatePianoChordLabels();
+  });
+});
 elements.pianoVolume.addEventListener('input', () => {
   const volume = Number(elements.pianoVolume.value);
   elements.pianoVolumeValue.value = `${volume}%`;
   pianoVolumeGain?.gain.rampTo(volume / 100, 0.03);
 });
+elements.playbackSpeed.addEventListener('input', updatePlaybackSpeed);
 elements.playButton.addEventListener('click', playExercise);
 elements.continueButton.addEventListener('click', () => {
   if (state.isComplete) startNewSession();
@@ -636,4 +688,5 @@ document.addEventListener('keydown', (event) => {
 });
 
 createPianoKeyboard();
+updatePlaybackSpeed();
 renderExercise();

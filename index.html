@@ -88,6 +88,11 @@
       <main class="main-content" id="main">
         <header class="topbar">
           <div class="breadcrumbs"><span>STUDIO</span><span class="breadcrumb-slash">/</span><strong id="workspace-title">TRENING SŁUCHU</strong></div>
+          <label class="playback-speed-control" for="playback-speed">
+            <span class="playback-speed-label">PRĘDKOŚĆ</span>
+            <input class="playback-speed-slider" id="playback-speed" type="range" min="0.5" max="1.5" step="0.05" value="1" aria-label="Prędkość odtwarzania wszystkich dźwięków">
+            <output class="playback-speed-value" id="playback-speed-value" for="playback-speed">1,00×</output>
+          </label>
           <div class="topbar-actions">
             <span class="focus-status"><span></span> Twoja przestrzeń do skupienia</span>
             <button class="new-session-button" id="new-session-button" type="button">
@@ -205,9 +210,9 @@
           <section class="piano-card" aria-label="Wirtualne pianino">
             <div class="piano-controls">
               <div class="piano-root-selection">
-                <span class="piano-control-kicker">TONIKA GAMY JOŃSKIEJ</span>
+                <span class="piano-control-kicker">WYBRANA TONIKA</span>
                 <strong id="piano-root-label">C4</strong>
-                <span>Kliknij nutę, aby zmienić tonikę</span>
+                <span>Kliknij nutę, aby zmienić tonikę odblokowanych skal</span>
               </div>
               <label class="piano-volume-control" for="piano-volume">
                 <span class="piano-control-kicker">GŁOŚNOŚĆ PIANINA</span>
@@ -227,7 +232,10 @@
                   <span class="piano-control-kicker">AKORDY GAMY JOŃSKIEJ</span>
                   <strong id="piano-scale-label">Gama jońska C-dur</strong>
                 </div>
-                <span>Wybierz stopień, aby zagrać trójdźwięk</span>
+                <div class="piano-chord-tools">
+                  <span>Wybierz stopień, aby zagrać trójdźwięk</span>
+                  <button class="scale-lock-button" type="button" data-scale-lock="ionian" aria-label="Zablokuj akordy gamy jońskiej" aria-pressed="false">Zablokuj</button>
+                </div>
               </div>
               <div class="piano-chord-buttons" id="piano-chord-buttons" role="group" aria-label="Siedem trójdźwięków gamy jońskiej"></div>
             </div>
@@ -237,11 +245,14 @@
                   <span class="piano-control-kicker">AKORDY GAMY EOLSKIEJ</span>
                   <strong id="piano-aeolian-scale-label">Gama eolska C-moll</strong>
                 </div>
-                <span>Wybierz stopień, aby zagrać trójdźwięk</span>
+                <div class="piano-chord-tools">
+                  <span>Wybierz stopień, aby zagrać trójdźwięk</span>
+                  <button class="scale-lock-button" type="button" data-scale-lock="aeolian" aria-label="Zablokuj akordy gamy eolskiej" aria-pressed="false">Zablokuj</button>
+                </div>
               </div>
               <div class="piano-chord-buttons" id="piano-aeolian-chord-buttons" role="group" aria-label="Siedem trójdźwięków gamy eolskiej"></div>
             </div>
-            <div class="piano-card-footer"><span>Zakres: C3–B5</span><span>Klawisz ustawia tonikę akordów</span></div>
+            <div class="piano-card-footer"><span>Zakres: C3–B5</span><span>Klawisz aktualizuje odblokowane skale</span></div>
           </section>
         </section>
       </main>
