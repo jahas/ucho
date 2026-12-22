@@ -1,4 +1,3 @@
-export const PIANO_SAMPLE_BASE_URL = '/piano/piano-mp3/';
 export const PIANO_SAMPLE_MIN_MIDI = 48;
 export const PIANO_SAMPLE_MAX_MIDI = 83;
 

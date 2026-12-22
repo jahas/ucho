@@ -3,7 +3,6 @@ import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  PIANO_SAMPLE_BASE_URL,
   PIANO_SAMPLE_MAX_MIDI,
   PIANO_SAMPLE_MIN_MIDI,
   createPianoSampleUrls,
@@ -29,7 +28,7 @@ test('piano sample map covers the complete exercise range with correct octave la
 });
 
 test('every mapped piano sample is included in the local asset subset', () => {
-  const assetDirectory = fileURLToPath(new URL(`../public${PIANO_SAMPLE_BASE_URL}`, import.meta.url));
+  const assetDirectory = fileURLToPath(new URL('../public/piano/piano-mp3/', import.meta.url));
 
   for (const filename of Object.values(createPianoSampleUrls())) {
     assert.ok(existsSync(`${assetDirectory}/${filename}`), `Missing piano sample: ${filename}`);

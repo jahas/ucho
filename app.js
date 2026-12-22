@@ -8,12 +8,12 @@ import {
 import {
   createPianoSampleUrls,
   pianoToneNoteName,
-  PIANO_SAMPLE_BASE_URL,
   PIANO_SAMPLE_MAX_MIDI,
   PIANO_SAMPLE_MIN_MIDI,
 } from './piano-samples.js';
 import * as Tone from 'tone';
 
+const APP_BASE_URL = import.meta.env.BASE_URL;
 const SESSION_LENGTH = 10;
 const LETTERS = ['A', 'B', 'C', 'D'];
 const WHITE_PITCH_CLASSES = new Set([0, 2, 4, 5, 7, 9, 11]);
@@ -102,7 +102,7 @@ function loadCabinetEffects() {
   distortion.chain(convolver, bass, mid, treble, outputGain);
 
   const effects = { input: distortion, output: outputGain, nodes: [distortion, convolver, bass, mid, treble, outputGain] };
-  cabinetEffectsPromise = convolver.load('/impulses/fox_ac30.wav')
+  cabinetEffectsPromise = convolver.load(`${APP_BASE_URL}impulses/fox_ac30.wav`)
     .then(() => effects)
     .catch((error) => {
       effects.nodes.forEach((node) => node.dispose());
@@ -121,7 +121,7 @@ function loadPianoSampler() {
   pianoSamplerPromise = new Promise((resolve, reject) => {
     sampler = new Tone.Sampler({
       urls: createPianoSampleUrls(),
-      baseUrl: PIANO_SAMPLE_BASE_URL,
+      baseUrl: `${APP_BASE_URL}piano/piano-mp3/`,
       attack: 0.003,
       release: 0.2,
       volume: 4,
