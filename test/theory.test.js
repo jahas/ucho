@@ -8,6 +8,8 @@ import {
   createIonianTriads,
   createTriadNotes,
   createUnseenExercise,
+  modeTonicName,
+  spellDiatonicModeNote,
 } from '../theory.js';
 
 test('generates a complete, playable exercise in every category', () => {
@@ -64,6 +66,63 @@ test('creates the seven Aeolian triads, including the diminished supertonic', ()
     { degree: 'VII', quality: 'major', notes: [70, 74, 77] },
   ]);
   assert.deepEqual(createAeolianTriads(69)[0].notes, [69, 72, 76]);
+});
+
+test('spells diatonic triads with note names that match their scale degrees', () => {
+  const fMajorSupertonic = createIonianTriads(65)[1].notes;
+  const cAeolianMediant = createAeolianTriads(60)[2].notes;
+
+  assert.deepEqual(
+    fMajorSupertonic.map((midi) => spellDiatonicModeNote(65, midi, 'ionian')),
+    ['G4', 'B♭4', 'D5'],
+  );
+  assert.deepEqual(
+    cAeolianMediant.map((midi) => spellDiatonicModeNote(60, midi, 'aeolian')),
+    ['E♭4', 'G4', 'B♭4'],
+  );
+  assert.equal(modeTonicName(61, 'ionian'), 'D♭');
+  assert.equal(modeTonicName(61, 'aeolian'), 'C♯');
+});
+
+test('spells every tonic and scale degree with its diatonic letter and correct pitch', () => {
+  const letters = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  const naturalPitchClasses = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const modes = {
+    ionian: [0, 2, 4, 5, 7, 9, 11],
+    aeolian: [0, 2, 3, 5, 7, 8, 10],
+  };
+
+  for (const [mode, intervals] of Object.entries(modes)) {
+    for (let pitchClass = 0; pitchClass < 12; pitchClass += 1) {
+      const rootMidi = 60 + pitchClass;
+      const tonicLetter = modeTonicName(rootMidi, mode).match(/[A-G]/)[0];
+      const tonicLetterIndex = letters.indexOf(tonicLetter);
+
+      intervals.forEach((interval, degree) => {
+        const midi = rootMidi + interval;
+        const spelledNote = spellDiatonicModeNote(rootMidi, midi, mode);
+        const [, letter, accidental] = spelledNote.match(/^([A-G])([♯♭]?)-?\d+$/);
+        const accidentalOffset = accidental === '♯' ? 1 : accidental === '♭' ? -1 : 0;
+
+        assert.equal(letter, letters[(tonicLetterIndex + degree) % letters.length]);
+        assert.equal(
+          (naturalPitchClasses[letter] + accidentalOffset + 12) % 12,
+          midi % 12,
+          `${spelledNote} should represent MIDI note ${midi}`,
+        );
+      });
+    }
+  }
+});
+
+test('spells chord-exercise feedback without changing the played MIDI notes', () => {
+  const values = [0.2, 0.1];
+  let randomCall = 0;
+  const fMinor = createExercise('chords', () => values[randomCall++] ?? 0.5);
+
+  assert.equal(fMinor.correct.id, 'minor');
+  assert.deepEqual(fMinor.audio.events.at(-1).notes, [65, 68, 72]);
+  assert.deepEqual(fMinor.spelledNotes, ['F4', 'A♭4', 'C5']);
 });
 
 test('exercise generation skips previously heard questions, ignoring option order', () => {

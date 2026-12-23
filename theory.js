@@ -61,6 +61,18 @@ const INTERVALS = [
   { id: 'major-sixth', label: 'Seksta wielka', semitones: 9 },
   { id: 'octave', label: 'Oktawa czysta', semitones: 12 },
 ];
+const NOTE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const NATURAL_PITCH_CLASSES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const MODE_SPELLINGS = {
+  ionian: {
+    intervals: MAJOR_SCALE,
+    tonics: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'],
+  },
+  aeolian: {
+    intervals: AEOLIAN_SCALE,
+    tonics: ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'],
+  },
+};
 
 const PROGRESSIONS = [
   { id: 'one-four-five', label: 'I – IV – V', degrees: [0, 3, 4] },
@@ -72,6 +84,79 @@ const PROGRESSIONS = [
   { id: 'one-four-five-one', label: 'I – IV – V – I', degrees: [0, 3, 4, 0] },
   { id: 'six-four-one-five', label: 'vi – IV – I – V', degrees: [5, 3, 0, 4] },
 ];
+
+function getModeSpelling(mode) {
+  const spelling = MODE_SPELLINGS[mode];
+  if (!spelling) throw new TypeError(`Unsupported scale mode: ${mode}`);
+  return spelling;
+}
+
+function validateSpellingMidi(midi) {
+  if (!Number.isInteger(midi) || midi < 0 || midi > 127) {
+    throw new RangeError(`Note must be a MIDI note between 0 and 127, received ${midi}`);
+  }
+}
+
+function parseNoteSpelling(noteName) {
+  const match = /^([A-G])([♯♭]?)$/.exec(noteName);
+  if (!match) throw new TypeError(`Unsupported note spelling: ${noteName}`);
+  return { letter: match[1], accidental: match[2] };
+}
+
+function spellMidiOnLetter(midi, letter) {
+  validateSpellingMidi(midi);
+  const pitchClass = midi % 12;
+  const difference = (pitchClass - NATURAL_PITCH_CLASSES[letter] + 12) % 12;
+  const accidental = difference === 0 ? '' : difference === 1 ? '♯' : difference === 11 ? '♭' : undefined;
+  if (accidental === undefined) {
+    throw new RangeError(`MIDI note ${midi} cannot be spelled with the note letter ${letter}`);
+  }
+
+  const octave = Math.floor(midi / 12) - 1;
+  return `${letter}${accidental}${octave}`;
+}
+
+export function modeTonicName(rootMidi, mode) {
+  validateSpellingMidi(rootMidi);
+  return getModeSpelling(mode).tonics[rootMidi % 12];
+}
+
+export function spellDiatonicModeNote(rootMidi, midi, mode) {
+  validateSpellingMidi(rootMidi);
+  validateSpellingMidi(midi);
+  const spelling = getModeSpelling(mode);
+  const pitchOffset = ((midi - rootMidi) % 12 + 12) % 12;
+  const degree = spelling.intervals.slice(0, 7).indexOf(pitchOffset);
+  if (degree < 0) {
+    throw new RangeError(`MIDI note ${midi} is not diatonic to ${modeTonicName(rootMidi, mode)} ${mode}`);
+  }
+
+  const tonicLetter = parseNoteSpelling(spelling.tonics[rootMidi % 12]).letter;
+  const tonicLetterIndex = NOTE_LETTERS.indexOf(tonicLetter);
+  const noteLetter = NOTE_LETTERS[(tonicLetterIndex + degree) % NOTE_LETTERS.length];
+  return spellMidiOnLetter(midi, noteLetter);
+}
+
+export function spellRootPositionTriad(rootName, midiNotes) {
+  if (!Array.isArray(midiNotes) || midiNotes.length !== 3) {
+    throw new TypeError('A root-position triad must contain exactly three MIDI notes');
+  }
+  const { letter, accidental } = parseNoteSpelling(rootName);
+  const expectedRootPitchClass = (
+    NATURAL_PITCH_CLASSES[letter]
+    + (accidental === '♯' ? 1 : accidental === '♭' ? -1 : 0)
+    + 12
+  ) % 12;
+  if (midiNotes[0] % 12 !== expectedRootPitchClass) {
+    throw new RangeError(`${rootName} does not match MIDI root ${midiNotes[0]}`);
+  }
+
+  const rootLetterIndex = NOTE_LETTERS.indexOf(letter);
+  return midiNotes.map((midi, index) => {
+    const noteLetter = NOTE_LETTERS[(rootLetterIndex + index * 2) % NOTE_LETTERS.length];
+    return spellMidiOnLetter(midi, noteLetter);
+  });
+}
 
 function pick(items, random) {
   return items[Math.floor(random() * items.length)];
@@ -137,6 +222,7 @@ function createChordExercise(random) {
     ? { id: 'major', label: 'Durowy' }
     : { id: 'minor', label: 'Molowy' };
   const notes = createTriadNotes(60 + key.semitones, isMajor ? 'major' : 'minor');
+  const spelledNotes = spellRootPositionTriad(key.label, notes);
 
   return {
     category: 'chords',
@@ -154,6 +240,7 @@ function createChordExercise(random) {
       ],
     },
     correct,
+    spelledNotes,
     options: [
       { id: 'major', label: 'Durowy' },
       { id: 'minor', label: 'Molowy' },

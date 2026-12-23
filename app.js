@@ -4,6 +4,8 @@ import {
   createExercise,
   createIonianTriads,
   createUnseenExercise,
+  modeTonicName,
+  spellDiatonicModeNote,
 } from './theory.js';
 import {
   createPianoSampleUrls,
@@ -179,14 +181,21 @@ function renderWorkspace() {
 function updatePianoChordLabels() {
   const ionianRootMidi = state.pianoScaleRoots.ionian ?? state.pianoRootMidi;
   const aeolianRootMidi = state.pianoScaleRoots.aeolian ?? state.pianoRootMidi;
-  const ionianRootName = pianoToneNoteName(ionianRootMidi);
-  const aeolianRootName = pianoToneNoteName(aeolianRootMidi);
-
   elements.pianoRootLabel.textContent = pianoToneNoteName(state.pianoRootMidi);
-  elements.pianoScaleLabel.textContent = `Gama jońska ${ionianRootName.replace(/-?\d+$/, '')}-dur`;
-  elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${aeolianRootName.replace(/-?\d+$/, '')}-moll`;
-  renderPianoChordButtons(elements.pianoChordButtons, createIonianTriads(ionianRootMidi));
-  renderPianoChordButtons(elements.pianoAeolianChordButtons, createAeolianTriads(aeolianRootMidi));
+  elements.pianoScaleLabel.textContent = `Gama jońska ${modeTonicName(ionianRootMidi, 'ionian')}-dur`;
+  elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${modeTonicName(aeolianRootMidi, 'aeolian')}-moll`;
+  renderPianoChordButtons(
+    elements.pianoChordButtons,
+    createIonianTriads(ionianRootMidi),
+    ionianRootMidi,
+    'ionian',
+  );
+  renderPianoChordButtons(
+    elements.pianoAeolianChordButtons,
+    createAeolianTriads(aeolianRootMidi),
+    aeolianRootMidi,
+    'aeolian',
+  );
   updatePianoScaleLockButtons();
 
   elements.pianoKeyboard.querySelectorAll('.piano-key').forEach((key) => {
@@ -210,9 +219,9 @@ function updatePianoScaleLockButtons() {
   });
 }
 
-function renderPianoChordButtons(container, triads) {
+function renderPianoChordButtons(container, triads, rootMidi, mode) {
   container.replaceChildren(...triads.map((triad) => {
-    const noteNames = triad.notes.map(pianoToneNoteName);
+    const noteNames = triad.notes.map((midi) => spellDiatonicModeNote(rootMidi, midi, mode));
     const chordRootName = noteNames[0];
     const suffix = TRIAD_QUALITY_SUFFIXES[triad.quality];
     const button = document.createElement('button');
@@ -446,8 +455,7 @@ function updateStats() {
 function getAnswerExplanation(exercise) {
   if (exercise.category !== 'chords') return exercise.explanation;
 
-  const lastAudioEvent = exercise.audio.events[exercise.audio.events.length - 1];
-  const playedNotes = lastAudioEvent.notes.map(pianoToneNoteName).join(' · ');
+  const playedNotes = exercise.spelledNotes.join(' · ');
   return `${exercise.explanation} Zagrane dźwięki: ${playedNotes}.`;
 }
 
