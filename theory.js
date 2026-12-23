@@ -380,24 +380,25 @@ function createNoteRecognitionExercise(random, difficulty = 'easy') {
     gap: 0.12,
   }));
   scaleEvents[scaleEvents.length - 1].gap = 0.45;
+  const tonicReferenceEvent = { notes: [60], duration: 0.65, gap: 0.3 };
 
   return {
     category: 'note-recognition',
     difficulty: selectedDifficulty,
     title: isEasy ? 'Który dźwięk z gamy C-dur usłyszałeś?' : 'Jaki dźwięk słyszysz?',
     instruction: isEasy
-      ? 'Najpierw usłyszysz gamę C-dur, potem jeden z jej dźwięków.'
+      ? 'Najpierw usłyszysz całą gamę C-dur, potem dźwięk C jako punkt odniesienia, a na końcu jeden z dźwięków gamy.'
       : selectedDifficulty === 'medium'
         ? 'Usłyszysz pojedynczy dźwięk z gamy C-dur.'
         : 'Usłyszysz pojedynczy dźwięk ze skali chromatycznej.',
     audioDescription: isEasy
-      ? 'Gama C-dur i pojedynczy dźwięk'
+      ? 'Gama C-dur, dźwięk C i rozpoznawany dźwięk'
       : selectedDifficulty === 'medium'
         ? 'Pojedynczy dźwięk z gamy C-dur'
         : 'Pojedynczy dźwięk chromatyczny',
     audio: {
       events: isEasy
-        ? [...scaleEvents, { notes: [targetMidi], duration: 1.1, gap: 0 }]
+        ? [...scaleEvents, tonicReferenceEvent, { notes: [targetMidi], duration: 1.1, gap: 0 }]
         : [{ notes: [targetMidi], duration: 1.1, gap: 0 }],
     },
     correct,

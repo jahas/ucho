@@ -209,12 +209,14 @@ test('note-recognition difficulty controls the C-major scale and chromatic targe
   const cMajorPitches = new Set([0, 2, 4, 5, 7, 9, 11]);
   const chromaticPitches = new Set(Array.from({ length: 12 }, (_, pitch) => pitch));
 
-  assert.equal(easy.audio.events.length, 9);
+  assert.equal(easy.audio.events.length, 10);
   assert.deepEqual(
     easy.audio.events.slice(0, 8).map((event) => event.notes[0]),
     [60, 62, 64, 65, 67, 69, 71, 72],
   );
-  assert.ok(cMajorPitches.has(easy.audio.events[8].notes[0] - 60));
+  assert.deepEqual(easy.audio.events[8].notes, [60]);
+  assert.equal(easy.audio.events[9].notes[0], 60 + Number(easy.correct.id));
+  assert.ok(cMajorPitches.has(easy.audio.events[9].notes[0] - 60));
 
   assert.equal(medium.audio.events.length, 1);
   assert.ok(cMajorPitches.has(medium.audio.events[0].notes[0] - 60));
@@ -239,7 +241,9 @@ test('note-recognition examples leave more time to hear each note', () => {
   assert.ok(easy.audio.events.slice(0, 8).every((event) => (
     event.duration >= 0.34 && event.gap >= 0.12
   )));
-  assert.ok(easy.audio.events[8].duration >= 1.1);
+  assert.ok(easy.audio.events[8].duration >= 0.65);
+  assert.ok(easy.audio.events[8].gap >= 0.3);
+  assert.ok(easy.audio.events[9].duration >= 1.1);
   assert.ok(medium.audio.events[0].duration >= 1.1);
   assert.ok(hard.audio.events[0].duration >= 1.1);
 });

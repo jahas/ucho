@@ -21,7 +21,7 @@ Następnie otwórz <http://localhost:4173>. Dźwięk uruchamia się po naciśni�
 - **Progresje** — rozpoznawanie 18 progresji durowych, molowych i miksolidyjskich o długości od trzech do pięciu akordów, w tym fragmentu Pachelbela. Odpowiedzi w każdym pytaniu mają taką samą liczbę akordów jak odsłuchiwany przykład.
 - **Akordy** — rozróżnianie trójdźwięków durowych i molowych.
 - **Interwały** — rozpoznawanie dziewięciu interwałów melodycznych lub harmonicznych, w trybie rosnącym, malejącym albo z dwoma dźwiękami granymi jednocześnie.
-- **Dźwięki** — trzy poziomy: gama C-dur i wskazany dźwięk, pojedynczy dźwięk z C-dur lub pojedynczy dźwięk z pełnej skali chromatycznej.
+- **Dźwięki** — trzy poziomy: gama C-dur, dźwięk C jako punkt odniesienia i rozpoznawany dźwięk; pojedynczy dźwięk z C-dur lub pojedynczy dźwięk z pełnej skali chromatycznej.
 - **Gamy** — rozpoznawanie gam durowych w tonacjach C, F, B, G, D i A. B jest tu używane w notacji międzynarodowej i odpowiada polskiemu H.
 
 Każda sesja ma 10 pytań. Dźwięk można odtwarzać wielokrotnie; po odpowiedzi aplikacja pokazuje informację zwrotną i aktualizuje wynik.
