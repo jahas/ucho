@@ -25,7 +25,6 @@ const PROGRESSION_SCALES = {
 };
 const PROGRESSION_CHORD_INTERVALS = {
   major: [0, 4, 7],
-  dominant7: [0, 4, 7, 10],
 };
 const IONIAN_TRIADS = [
   { degree: 'I', quality: 'major' },
@@ -128,30 +127,6 @@ export const PROGRESSIONS = [
     label: 'I – ♭VII – IV – ♭VII – IV',
     mode: 'mixolydian',
     degrees: [0, 6, 3, 6, 3],
-  },
-  {
-    id: 'twelve-bar-blues',
-    label: 'I7 – I7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – V7',
-    degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4],
-    chordQuality: 'dominant7',
-  },
-  {
-    id: 'twelve-bar-blues-quick-change',
-    label: 'I7 – IV7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – V7',
-    degrees: [0, 3, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4],
-    chordQuality: 'dominant7',
-  },
-  {
-    id: 'twelve-bar-blues-tonic-ending',
-    label: 'I7 – I7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – I7',
-    degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 0],
-    chordQuality: 'dominant7',
-  },
-  {
-    id: 'twelve-bar-blues-quick-change-tonic-ending',
-    label: 'I7 – IV7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – I7',
-    degrees: [0, 3, 0, 0, 3, 3, 0, 0, 4, 3, 0, 0],
-    chordQuality: 'dominant7',
   },
 ];
 
@@ -439,13 +414,11 @@ function createProgressionExercise(random) {
   ).map(({ id, label }) => ({ id, label }));
   const tonicMidi = 48 + key.semitones;
   const correct = { id: progression.id, label: progression.label };
-  const audioDescription = progression.chordQuality === 'dominant7'
-    ? `Dwunastotaktowy blues w tonacji ${key.label}-dur`
-    : progression.mode === 'aeolian'
-      ? `Progresja w tonacji ${key.label}-moll`
-      : progression.mode === 'mixolydian'
-        ? `Progresja w skali ${key.label} miksolidyjskiej`
-        : `Progresja w tonacji ${key.label}-dur`;
+  const audioDescription = progression.mode === 'aeolian'
+    ? `Progresja w tonacji ${key.label}-moll`
+    : progression.mode === 'mixolydian'
+      ? `Progresja w skali ${key.label} miksolidyjskiej`
+      : `Progresja w tonacji ${key.label}-dur`;
 
   return {
     category: 'progressions',

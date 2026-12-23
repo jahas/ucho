@@ -244,10 +244,10 @@ test('note-recognition examples leave more time to hear each note', () => {
   assert.ok(hard.audio.events[0].duration >= 1.1);
 });
 
-test('progressions use playable triads or dominant sevenths and chord questions play notes before the full chord', () => {
+test('progressions use playable triads and chord questions play notes before the full chord', () => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const progression = createExercise('progressions');
-    assert.ok(progression.audio.events.every((event) => [3, 4].includes(event.notes.length)));
+    assert.ok(progression.audio.events.every((event) => event.notes.length === 3));
 
     const chord = createExercise('chords');
     assert.equal(chord.options.length, 2);
@@ -280,11 +280,11 @@ test('every catalogued progression is playable and has four same-length answer c
 
   const exercises = PROGRESSIONS.map((progression, index) => {
     const exercise = createExerciseForProgression(index);
-    const expectedChordSize = progression.chordQuality === 'dominant7' ? 4 : 3;
 
     assert.equal(exercise.correct.id, progression.id);
     assert.equal(exercise.audio.events.length, progression.degrees.length);
-    assert.ok(exercise.audio.events.every((event) => event.notes.length === expectedChordSize));
+    assert.ok(exercise.audio.events.every((event) => event.notes.length === 3));
+    assert.ok(exercise.audio.events.length >= 3 && exercise.audio.events.length <= 5);
     assert.ok(exercise.audio.events.every((event) => (
       event.notes.every((note, noteIndex) => noteIndex === 0 || event.notes[noteIndex - 1] < note)
     )));
@@ -302,7 +302,7 @@ test('every catalogued progression is playable and has four same-length answer c
   });
 
   const byId = new Map(exercises.map((exercise) => [exercise.correct.id, exercise]));
-  assert.equal(PROGRESSIONS.length, 22);
+  assert.equal(PROGRESSIONS.length, 18);
   assert.deepEqual(
     byId.get('pachelbel-fragment').audio.events.map((event) => event.notes),
     [[48, 52, 55], [55, 59, 62], [57, 60, 64], [52, 55, 59], [53, 57, 60]],
@@ -318,13 +318,5 @@ test('every catalogued progression is playable and has four same-length answer c
   assert.deepEqual(
     byId.get('one-flat-seven-four').audio.events.map((event) => event.notes),
     [[48, 52, 55], [58, 62, 65], [53, 57, 60]],
-  );
-  assert.deepEqual(
-    byId.get('twelve-bar-blues').audio.events.map((event) => event.notes),
-    [
-      [48, 52, 55, 58], [48, 52, 55, 58], [48, 52, 55, 58], [48, 52, 55, 58],
-      [53, 57, 60, 63], [53, 57, 60, 63], [48, 52, 55, 58], [48, 52, 55, 58],
-      [55, 59, 62, 65], [53, 57, 60, 63], [48, 52, 55, 58], [55, 59, 62, 65],
-    ],
   );
 });

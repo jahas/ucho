@@ -18,7 +18,7 @@ Następnie otwórz <http://localhost:4173>. Dźwięk uruchamia się po naciśni�
 
 ## Ćwiczenia w wersji zero
 
-- **Progresje** — rozpoznawanie 22 progresji durowych, molowych, miksolidyjskich i bluesowych, w tym fragmentu Pachelbela oraz dwunastotaktowego bluesa z akordami dominantowymi. Odpowiedzi w każdym pytaniu mają taką samą liczbę akordów jak odsłuchiwany przykład.
+- **Progresje** — rozpoznawanie 18 progresji durowych, molowych i miksolidyjskich o długości od trzech do pięciu akordów, w tym fragmentu Pachelbela. Odpowiedzi w każdym pytaniu mają taką samą liczbę akordów jak odsłuchiwany przykład.
 - **Akordy** — rozróżnianie trójdźwięków durowych i molowych.
 - **Interwały** — rozpoznawanie dziewięciu interwałów melodycznych lub harmonicznych, w trybie rosnącym, malejącym albo z dwoma dźwiękami granymi jednocześnie.
 - **Dźwięki** — trzy poziomy: gama C-dur i wskazany dźwięk, pojedynczy dźwięk z C-dur lub pojedynczy dźwięk z pełnej skali chromatycznej.
