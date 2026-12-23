@@ -44,6 +44,7 @@ const state = {
 const seenQuestions = new Set();
 
 const elements = {
+  navButtons: [...document.querySelectorAll('.nav-item')],
   quizView: document.querySelector('#quiz-view'),
   pianoView: document.querySelector('#piano-view'),
   workspaceTitle: document.querySelector('#workspace-title'),
@@ -57,8 +58,8 @@ const elements = {
   pianoAeolianScaleLabel: document.querySelector('#piano-aeolian-scale-label'),
   pianoAeolianChordButtons: document.querySelector('#piano-aeolian-chord-buttons'),
   pianoChordHints: document.querySelectorAll('[data-chord-hint]'),
-  pianoVolume: document.querySelector('#piano-volume'),
-  pianoVolumeValue: document.querySelector('#piano-volume-value'),
+  masterVolume: document.querySelector('#master-volume'),
+  masterVolumeValue: document.querySelector('#master-volume-value'),
   pianoStatus: document.querySelector('#piano-status'),
   categoryBadge: document.querySelector('#category-badge'),
   questionCounter: document.querySelector('#question-counter'),
@@ -86,7 +87,6 @@ let playbackTimer;
 let playbackGeneration = 0;
 let cabinetEffectsPromise;
 let instrumentPlaybackGeneration = 0;
-let pianoVolumeGain;
 const instrumentSynths = new Set();
 const instrumentSynthTimers = new Set();
 
@@ -140,17 +140,9 @@ function loadPianoSampler() {
   return pianoSamplerPromise;
 }
 
-function getPianoVolumeGain() {
-  if (!pianoVolumeGain) {
-    pianoVolumeGain = new Tone.Gain(Number(elements.pianoVolume.value) / 100);
-  }
-  return pianoVolumeGain;
-}
-
-function connectCabinetOutput(effects, destination) {
+function connectCabinetOutput(effects) {
   effects.output.disconnect();
-  if (destination) effects.output.connect(destination);
-  else effects.output.toDestination();
+  effects.output.toDestination();
 }
 
 function updatePlaybackSpeed() {
@@ -161,6 +153,19 @@ function updatePlaybackSpeed() {
   })}×`;
 }
 
+function updateMasterVolume() {
+  const volumePercent = Number(elements.masterVolume.value);
+  elements.masterVolumeValue.value = `${volumePercent}%`;
+
+  if (volumePercent === 0) {
+    Tone.Destination.mute = true;
+    return;
+  }
+
+  Tone.Destination.mute = false;
+  Tone.Destination.volume.rampTo(20 * Math.log10(volumePercent / 100), 0.03);
+}
+
 function renderWorkspace() {
   const pianoIsActive = state.view === 'piano';
   elements.quizView.hidden = pianoIsActive;
@@ -168,7 +173,7 @@ function renderWorkspace() {
   elements.newSessionButton.hidden = pianoIsActive;
   elements.workspaceTitle.textContent = pianoIsActive ? 'PIANINO' : 'TRENING SŁUCHU';
 
-  document.querySelectorAll('.nav-item').forEach((button) => {
+  elements.navButtons.forEach((button) => {
     const active = button.dataset.workspace
       ? pianoIsActive && button.dataset.workspace === state.view
       : !pianoIsActive && button.dataset.category === state.category;
@@ -349,14 +354,12 @@ async function playPianoNotes(midiNotes, duration) {
   const playbackSpeed = state.playbackSpeed;
   const scaledDuration = duration / playbackSpeed;
   const startAt = Tone.now() + 0.04;
-  const pianoOutput = getPianoVolumeGain();
-  pianoOutput.disconnect();
-  pianoOutput.toDestination();
-  if (cabinetEffects) connectCabinetOutput(cabinetEffects, pianoOutput);
+  if (cabinetEffects) connectCabinetOutput(cabinetEffects);
 
   if (sampler) {
     sampler.disconnect();
-    sampler.connect(cabinetInput ?? pianoOutput);
+    if (cabinetInput) sampler.connect(cabinetInput);
+    else sampler.toDestination();
     sampler.triggerAttackRelease(noteNames, scaledDuration, startAt);
   } else {
     const synths = midiNotes.map(() => new Tone.PluckSynth({
@@ -366,7 +369,8 @@ async function playPianoNotes(midiNotes, duration) {
       volume: -10,
     }));
     synths.forEach((synth, index) => {
-      synth.connect(cabinetInput ?? pianoOutput);
+      if (cabinetInput) synth.connect(cabinetInput);
+      else synth.toDestination();
       const frequency = 440 * (2 ** ((midiNotes[index] - 69) / 12));
       synth.triggerAttack(frequency, startAt);
       synth.triggerRelease(startAt + scaledDuration);
@@ -423,6 +427,7 @@ function renderExercise() {
     button.type = 'button';
     button.dataset.answer = option.id;
     button.setAttribute('aria-label', `${LETTERS[index]}. ${option.label}`);
+    button.setAttribute('aria-keyshortcuts', LETTERS[index]);
 
     const letter = document.createElement('span');
     letter.className = 'answer-letter';
@@ -615,7 +620,7 @@ function startNewSession() {
   renderExercise();
 }
 
-document.querySelectorAll('.nav-item').forEach((button) => {
+elements.navButtons.forEach((button) => {
   button.addEventListener('click', () => {
     if (button.dataset.workspace === 'piano') {
       if (state.view === 'piano') return;
@@ -676,11 +681,7 @@ document.querySelectorAll('[data-chords-toggle]').forEach((toggle) => {
     updatePianoChordLabels();
   });
 });
-elements.pianoVolume.addEventListener('input', () => {
-  const volume = Number(elements.pianoVolume.value);
-  elements.pianoVolumeValue.value = `${volume}%`;
-  pianoVolumeGain?.gain.rampTo(volume / 100, 0.03);
-});
+elements.masterVolume.addEventListener('input', updateMasterVolume);
 elements.playbackSpeed.addEventListener('input', updatePlaybackSpeed);
 elements.playButton.addEventListener('click', playExercise);
 elements.continueButton.addEventListener('click', () => {
@@ -688,12 +689,56 @@ elements.continueButton.addEventListener('click', () => {
 });
 elements.newSessionButton.addEventListener('click', startNewSession);
 document.addEventListener('keydown', (event) => {
-  if (state.view === 'quiz' && event.code === 'Space' && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+  const activeElement = document.activeElement;
+  if (state.view === 'quiz' && event.code === 'Space' && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(activeElement?.tagName)) {
     event.preventDefault();
     playExercise();
+    return;
+  }
+
+  if (
+    event.defaultPrevented
+    || event.repeat
+    || event.isComposing
+    || event.altKey
+    || event.ctrlKey
+    || event.metaKey
+    || activeElement?.matches('input, textarea, select')
+    || activeElement?.isContentEditable
+  ) return;
+
+  const key = event.key.toUpperCase();
+  if (state.view === 'quiz') {
+    const answerIndex = LETTERS.indexOf(key);
+    if (answerIndex !== -1) {
+      if (!state.isAnswered) {
+        const answerButton = elements.answerGrid.querySelectorAll('.answer-option')[answerIndex];
+        if (answerButton) {
+          event.preventDefault();
+          answerButton.click();
+        }
+      }
+      return;
+    }
+
+    if (key === 'N') {
+      if (state.isAnswered && !elements.continueButton.hidden) {
+        event.preventDefault();
+        elements.continueButton.click();
+      }
+      return;
+    }
+  }
+
+  const navIndex = Number(event.key) - 1;
+  const navButton = elements.navButtons[navIndex];
+  if (Number.isInteger(navIndex) && navButton && navButton.getAttribute('aria-current') !== 'true') {
+    event.preventDefault();
+    navButton.click();
   }
 });
 
 createPianoKeyboard();
 updatePlaybackSpeed();
+updateMasterVolume();
 renderExercise();

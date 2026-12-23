@@ -28,42 +28,42 @@
 
         <div class="sidebar-section-label">TRYBY</div>
         <nav class="exercise-nav" aria-label="Tryby pracy">
-          <button class="nav-item" type="button" data-category="progressions" aria-label="Ćwiczenia: progresje" aria-current="false">
+          <button class="nav-item" type="button" data-category="progressions" aria-label="Ćwiczenia: progresje" aria-keyshortcuts="1" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9 12l3.5 3.5L20 7" /><path d="M15.5 7H20v4.5" /></svg>
             </span>
             <span>Progresje</span>
             <span class="nav-index">01</span>
           </button>
-          <button class="nav-item" type="button" data-category="chords" aria-label="Ćwiczenia: akordy" aria-current="false">
+          <button class="nav-item" type="button" data-category="chords" aria-label="Ćwiczenia: akordy" aria-keyshortcuts="2" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9m7 9V5m7 13v-6" /><circle cx="5" cy="19" r="2" /><circle cx="12" cy="5" r="2" /><circle cx="19" cy="12" r="2" /></svg>
             </span>
             <span>Akordy</span>
             <span class="nav-index">02</span>
           </button>
-          <button class="nav-item" type="button" data-category="intervals" aria-label="Ćwiczenia: interwały" aria-current="false">
+          <button class="nav-item" type="button" data-category="intervals" aria-label="Ćwiczenia: interwały" aria-keyshortcuts="3" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9m14 9V5" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="5" r="2" /><path d="M8 7h8m-3-3 3 3-3 3" /></svg>
             </span>
             <span>Interwały</span>
             <span class="nav-index">03</span>
           </button>
-          <button class="nav-item" type="button" data-category="note-recognition" aria-label="Ćwiczenia: rozpoznawanie dźwięków" aria-current="false">
+          <button class="nav-item" type="button" data-category="note-recognition" aria-label="Ćwiczenia: rozpoznawanie dźwięków" aria-keyshortcuts="4" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M10 18V5l10-2v13" /><circle cx="7" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
             </span>
             <span>Dźwięki</span>
             <span class="nav-index">04</span>
           </button>
-          <button class="nav-item" type="button" data-category="scales" aria-label="Ćwiczenia: gamy" aria-current="false">
+          <button class="nav-item" type="button" data-category="scales" aria-label="Ćwiczenia: gamy" aria-keyshortcuts="5" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 18h2v-3h3v-3h3V9h3V6h3V3h2" /><path d="M4 21h16" /></svg>
             </span>
             <span>Gamy</span>
             <span class="nav-index">05</span>
           </button>
-          <button class="nav-item" type="button" data-workspace="piano" aria-label="Otwórz pianino" aria-current="false">
+          <button class="nav-item" type="button" data-workspace="piano" aria-label="Otwórz pianino" aria-keyshortcuts="6" aria-current="false">
             <span class="nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v13H4z" /><path d="M8 5.5v7m4-7v7m4-7v7M8 12.5h2m2 0h2m2 0h2" /></svg>
             </span>
@@ -92,6 +92,11 @@
             <span class="playback-speed-label">PRĘDKOŚĆ</span>
             <input class="playback-speed-slider" id="playback-speed" type="range" min="0.5" max="1.5" step="0.05" value="1" aria-label="Prędkość odtwarzania wszystkich dźwięków">
             <output class="playback-speed-value" id="playback-speed-value" for="playback-speed">1,00×</output>
+          </label>
+          <label class="master-volume-control" for="master-volume">
+            <span class="master-volume-label">GŁOŚNOŚĆ</span>
+            <input class="master-volume-slider" id="master-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Głośność całej aplikacji" aria-describedby="master-volume-value">
+            <output class="master-volume-value" id="master-volume-value" for="master-volume">100%</output>
           </label>
           <div class="topbar-actions">
             <button class="new-session-button" id="new-session-button" type="button">
@@ -142,7 +147,7 @@
                 <div class="audio-player-controls">
                   <span class="audio-hint" id="audio-status" aria-live="polite">Możesz odsłuchiwać ponownie</span>
                   <div class="audio-actions">
-                    <button class="play-button" id="play-button" type="button">
+                    <button class="play-button" id="play-button" type="button" aria-keyshortcuts="Space">
                       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
                       <span>Odtwórz dźwięk</span>
                     </button>
@@ -154,8 +159,13 @@
               <div class="answer-grid" id="answer-grid" aria-label="Możliwe odpowiedzi"></div>
               <div class="feedback" id="feedback" aria-live="polite" hidden></div>
               <div class="exercise-footer">
-                <span><span class="keyboard-key">SPACE</span> odtwórz dźwięk</span>
-                <button class="continue-button" id="continue-button" type="button" hidden>
+                <span class="keyboard-shortcuts" role="group" aria-label="Skróty klawiaturowe">
+                  <span><kbd class="keyboard-key">SPACE</kbd> odtwórz dźwięk</span>
+                  <span><kbd class="keyboard-key">A–D</kbd> odpowiedź</span>
+                  <span><kbd class="keyboard-key">N</kbd> dalej po odpowiedzi</span>
+                  <span><kbd class="keyboard-key">1–6</kbd> tryb</span>
+                </span>
+                <button class="continue-button" id="continue-button" type="button" aria-keyshortcuts="N" hidden>
                   <span>Dalej</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
                 </button>
               </div>
@@ -193,19 +203,10 @@
           </div>
 
           <section class="piano-card" aria-label="Wirtualne pianino">
-            <div class="piano-controls">
-              <div class="piano-root-selection">
-                <span class="piano-control-kicker">WYBRANA TONIKA</span>
-                <strong id="piano-root-label">C4</strong>
-                <span>Kliknij nutę, aby zmienić tonikę odblokowanych skal</span>
-              </div>
-              <label class="piano-volume-control" for="piano-volume">
-                <span class="piano-control-kicker">GŁOŚNOŚĆ PIANINA</span>
-                <span class="piano-volume-row">
-                  <input class="piano-volume-slider" id="piano-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Głośność pianina" aria-describedby="piano-volume-value">
-                  <output class="piano-volume-value" id="piano-volume-value" for="piano-volume">100%</output>
-                </span>
-              </label>
+            <div class="piano-root-selection">
+              <span class="piano-control-kicker">WYBRANA TONIKA</span>
+              <strong id="piano-root-label">C4</strong>
+              <span>Kliknij nutę, aby zmienić tonikę odblokowanych skal</span>
             </div>
             <p class="piano-status" id="piano-status" aria-live="polite">Kliknij dowolny klawisz, aby zagrać.</p>
             <div class="piano-scroll" role="region" tabindex="0" aria-label="Klawiatura pianina, zakres C3–B5">

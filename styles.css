@@ -71,7 +71,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #9db69e; outline-offs
 .online-dot { width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: #6c9b70; box-shadow: 0 0 0 3px #e8f0e5; }
 
 .main-content { width: calc(100% - 248px); max-width: 1600px; margin-left: 248px; padding: 0 52px 24px; }
-.topbar { display: grid; height: 78px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 24px; border-bottom: 1px solid rgba(224, 222, 214, .78); }
+.topbar { display: grid; height: 78px; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 24px; border-bottom: 1px solid rgba(224, 222, 214, .78); }
 .breadcrumbs { display: flex; align-items: center; gap: 10px; color: #a0a197; font-size: 13.5px; font-weight: 700; letter-spacing: 1px; }
 .breadcrumbs strong { color: #63665e; font-weight: 700; }
 .breadcrumb-slash { color: #c7c6be; }
@@ -80,6 +80,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #9db69e; outline-offs
 .playback-speed-slider { width: 100%; height: 4px; accent-color: var(--green); cursor: pointer; }
 .playback-speed-slider:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 .playback-speed-value { min-width: 39px; color: var(--green-dark); font-size: 13.5px; font-weight: 700; text-align: right; }
+.master-volume-control { display: grid; min-width: 190px; grid-template-columns: auto minmax(55px, 1fr) auto; align-items: center; gap: 9px; white-space: nowrap; }
+.master-volume-label { color: #898b82; font-size: 12px; font-weight: 700; letter-spacing: .8px; }
+.master-volume-slider { width: 100%; height: 4px; accent-color: var(--green); cursor: pointer; }
+.master-volume-slider:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.master-volume-value { min-width: 39px; color: var(--green-dark); font-size: 13.5px; font-weight: 700; text-align: right; }
 .topbar-actions { display: flex; align-items: center; gap: 0; }
 .new-session-button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #dfdfd7; border-radius: 6px; background: transparent; color: #595d54; cursor: pointer; font-size: 15px; font-weight: 600; transition: background .18s, border-color .18s; }
 .new-session-button:hover { border-color: #b4c5b1; background: #fbfaf7; }
@@ -151,9 +156,11 @@ h1 em { color: var(--green); font-weight: 500; }
 
 .feedback { margin-top: 12px; padding: 10px 12px; border-left: 2px solid #78a078; border-radius: 0 5px 5px 0; background: #f4f7f0; color: #657461; font-size: 13.5px; line-height: 1.55; }
 .feedback.is-incorrect { border-left-color: #d38471; background: #fbf3f0; color: #8f665c; }
-.exercise-footer { display: flex; min-height: 43px; align-items: end; justify-content: space-between; gap: 14px; padding-top: 11px; }
+.exercise-footer { display: flex; min-height: 43px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding-top: 11px; }
 .exercise-footer > span { color: #a2a39a; font-size: 12px; }
-.keyboard-key { display: inline-block; margin-right: 4px; padding: 3px 5px; border: 1px solid #e7e6df; border-radius: 3px; background: #faf9f5; color: #7e8078; font-size: 10.5px; font-weight: 700; }
+.keyboard-shortcuts { display: flex; flex-wrap: wrap; gap: 5px 10px; }
+.keyboard-shortcuts > span { white-space: nowrap; }
+.keyboard-key { display: inline-block; margin-right: 4px; padding: 3px 5px; border: 1px solid #e7e6df; border-radius: 3px; background: #faf9f5; color: #7e8078; font-family: inherit; font-size: 10.5px; font-weight: 700; }
 .continue-button { display: inline-flex; min-height: 31px; align-items: center; gap: 9px; padding: 0 12px; border: 0; border-radius: 5px; background: #e9efe6; color: #45664b; cursor: pointer; font-size: 13.5px; font-weight: 700; transition: background .18s; }
 .continue-button:hover { background: #dce8d8; }
 .continue-button svg { width: 14px; height: 14px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
@@ -191,13 +198,7 @@ h1 em { color: var(--green); font-weight: 500; }
 .piano-heading h1 { margin-bottom: 8px; }
 .piano-heading > p:last-child { max-width: 580px; margin-bottom: 0; color: #808279; font-size: 16.5px; line-height: 1.7; }
 .piano-card { min-width: 0; padding: 23px 24px 17px; border: 1px solid #e9e7e0; border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
-.piano-controls { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
 .piano-root-selection { display: grid; min-width: 125px; gap: 4px; }
-.piano-volume-control { display: grid; width: min(260px, 48%); gap: 8px; }
-.piano-volume-row { display: flex; align-items: center; gap: 10px; }
-.piano-volume-slider { width: 100%; height: 4px; flex: 1; accent-color: var(--green); cursor: pointer; }
-.piano-volume-slider:focus-visible { outline: 2px solid var(--green); outline-offset: 5px; }
-.piano-volume-value { min-width: 34px; color: var(--green-dark); font-size: 13.5px; font-weight: 700; text-align: right; }
 .piano-control-kicker, .piano-chord-quality { color: #96978e; font-size: 10.5px; font-weight: 700; letter-spacing: .9px; }
 .piano-root-selection strong { color: var(--green-dark); font-family: Manrope, sans-serif; font-size: 39px; font-weight: 700; line-height: 1.1; }
 .piano-root-selection > span:last-child { color: #96978e; font-size: 12px; }
@@ -251,6 +252,11 @@ h1 em { color: var(--green); font-weight: 500; }
 @media (max-width: 1100px) {
   .sidebar { width: 215px; }
   .main-content { width: calc(100% - 215px); margin-left: 215px; padding-right: 30px; padding-left: 30px; }
+  .topbar { height: auto; min-height: 78px; grid-template-columns: minmax(0, 1fr) minmax(190px, auto) auto; grid-template-rows: auto auto; grid-template-areas: "breadcrumbs speed actions" "breadcrumbs volume volume"; column-gap: 12px; row-gap: 8px; padding: 10px 0; }
+  .breadcrumbs { grid-area: breadcrumbs; }
+  .playback-speed-control { min-width: 0; grid-area: speed; grid-template-columns: auto minmax(35px, 1fr) auto; gap: 6px; }
+  .master-volume-control { min-width: 0; grid-area: volume; width: 100%; grid-template-columns: auto minmax(55px, 1fr) auto; gap: 6px; }
+  .topbar-actions { grid-area: actions; }
   .training-layout { grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; }
   .exercise-card { padding-right: 19px; padding-left: 19px; }
   .audio-description { min-width: 117px; }
@@ -268,8 +274,6 @@ h1 em { color: var(--green); font-weight: 500; }
   .sidebar-footer { width: 100%; justify-content: center; margin-top: auto; padding: 13px 0 0; }
   .main-content { width: calc(100% - 70px); margin-left: 70px; padding-right: 24px; padding-left: 24px; }
   .training-layout { grid-template-columns: minmax(0, 1fr) 205px; }
-  .piano-controls { align-items: flex-start; flex-direction: column; gap: 12px; }
-  .piano-volume-control { width: min(100%, 320px); }
 }
 
 @media (max-width: 650px) {
@@ -278,9 +282,10 @@ h1 em { color: var(--green); font-weight: 500; }
   .exercise-nav { display: flex; width: auto; max-width: 410px; justify-content: space-around; gap: clamp(4px, 1.8vw, 10px); }
   .nav-item { width: 44px; height: 46px; flex: 0 0 44px; }
   .main-content { width: 100%; margin: 0; padding: 0 17px 88px; }
-  .topbar { height: auto; min-height: 61px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "breadcrumbs actions" "speed speed"; row-gap: 9px; padding: 10px 0; }
+  .topbar { height: auto; min-height: 61px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; grid-template-areas: "breadcrumbs actions" "speed speed" "volume volume"; row-gap: 9px; padding: 10px 0; }
   .breadcrumbs { grid-area: breadcrumbs; }
   .playback-speed-control { width: 100%; grid-area: speed; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .master-volume-control { width: 100%; grid-area: volume; grid-template-columns: auto minmax(0, 1fr) auto; }
   .topbar-actions { grid-area: actions; justify-self: end; }
   .breadcrumbs { font-size: 12px; }
   .new-session-button { min-height: 32px; padding: 0 8px; font-size: 13.5px; }
