@@ -39,6 +39,7 @@ const state = {
   cabinetEnabled: true,
   pianoRootMidi: 60,
   pianoScaleRoots: { ionian: null, aeolian: null },
+  pianoChordsEnabled: { ionian: false, aeolian: false },
   playbackSpeed: 1,
 };
 const seenQuestions = new Set();
@@ -56,6 +57,7 @@ const elements = {
   pianoChordButtons: document.querySelector('#piano-chord-buttons'),
   pianoAeolianScaleLabel: document.querySelector('#piano-aeolian-scale-label'),
   pianoAeolianChordButtons: document.querySelector('#piano-aeolian-chord-buttons'),
+  pianoChordHints: document.querySelectorAll('[data-chord-hint]'),
   pianoVolume: document.querySelector('#piano-volume'),
   pianoVolumeValue: document.querySelector('#piano-volume-value'),
   pianoStatus: document.querySelector('#piano-status'),
@@ -184,18 +186,23 @@ function updatePianoChordLabels() {
   elements.pianoRootLabel.textContent = pianoToneNoteName(state.pianoRootMidi);
   elements.pianoScaleLabel.textContent = `Gama jońska ${modeTonicName(ionianRootMidi, 'ionian')}-dur`;
   elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${modeTonicName(aeolianRootMidi, 'aeolian')}-moll`;
-  renderPianoChordButtons(
+  updatePianoChordButtons(
     elements.pianoChordButtons,
-    createIonianTriads(ionianRootMidi),
+    state.pianoChordsEnabled.ionian,
+    () => createIonianTriads(ionianRootMidi),
     ionianRootMidi,
     'ionian',
   );
-  renderPianoChordButtons(
+  updatePianoChordButtons(
     elements.pianoAeolianChordButtons,
-    createAeolianTriads(aeolianRootMidi),
+    state.pianoChordsEnabled.aeolian,
+    () => createAeolianTriads(aeolianRootMidi),
     aeolianRootMidi,
     'aeolian',
   );
+  elements.pianoChordHints.forEach((hint) => {
+    hint.hidden = !state.pianoChordsEnabled[hint.dataset.chordHint];
+  });
   updatePianoScaleLockButtons();
 
   elements.pianoKeyboard.querySelectorAll('.piano-key').forEach((key) => {
@@ -203,6 +210,17 @@ function updatePianoChordLabels() {
     key.classList.toggle('is-tonic', isRoot);
     key.setAttribute('aria-pressed', String(isRoot));
   });
+}
+
+function updatePianoChordButtons(container, enabled, createTriads, rootMidi, mode) {
+  if (!enabled) {
+    if (container.childElementCount > 0) container.replaceChildren();
+    container.hidden = true;
+    return;
+  }
+
+  container.hidden = false;
+  renderPianoChordButtons(container, createTriads(), rootMidi, mode);
 }
 
 function updatePianoScaleLockButtons() {
@@ -673,6 +691,12 @@ document.querySelectorAll('[data-scale-lock]').forEach((button) => {
     state.pianoScaleRoots[scale] = state.pianoScaleRoots[scale] === null
       ? state.pianoRootMidi
       : null;
+    updatePianoChordLabels();
+  });
+});
+document.querySelectorAll('[data-chords-toggle]').forEach((toggle) => {
+  toggle.addEventListener('change', () => {
+    state.pianoChordsEnabled[toggle.dataset.chordsToggle] = toggle.checked;
     updatePianoChordLabels();
   });
 });

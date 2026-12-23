@@ -233,11 +233,15 @@
                   <strong id="piano-scale-label">Gama jońska C-dur</strong>
                 </div>
                 <div class="piano-chord-tools">
-                  <span>Wybierz stopień, aby zagrać trójdźwięk</span>
+                  <span data-chord-hint="ionian" hidden>Wybierz stopień, aby zagrać trójdźwięk</span>
+                  <label class="piano-chord-toggle">
+                    <input type="checkbox" role="switch" data-chords-toggle="ionian" aria-label="Akordy gamy jońskiej" aria-controls="piano-chord-buttons">
+                    <span aria-hidden="true">Akordy</span>
+                  </label>
                   <button class="scale-lock-button" type="button" data-scale-lock="ionian" aria-label="Zablokuj akordy gamy jońskiej" aria-pressed="false">Zablokuj</button>
                 </div>
               </div>
-              <div class="piano-chord-buttons" id="piano-chord-buttons" role="group" aria-label="Siedem trójdźwięków gamy jońskiej"></div>
+              <div class="piano-chord-buttons" id="piano-chord-buttons" role="group" aria-label="Akordy gamy jońskiej" hidden></div>
             </div>
             <div class="piano-chord-section">
               <div class="piano-chord-heading">
@@ -246,11 +250,15 @@
                   <strong id="piano-aeolian-scale-label">Gama eolska C-moll</strong>
                 </div>
                 <div class="piano-chord-tools">
-                  <span>Wybierz stopień, aby zagrać trójdźwięk</span>
+                  <span data-chord-hint="aeolian" hidden>Wybierz stopień, aby zagrać trójdźwięk</span>
+                  <label class="piano-chord-toggle">
+                    <input type="checkbox" role="switch" data-chords-toggle="aeolian" aria-label="Akordy gamy eolskiej" aria-controls="piano-aeolian-chord-buttons">
+                    <span aria-hidden="true">Akordy</span>
+                  </label>
                   <button class="scale-lock-button" type="button" data-scale-lock="aeolian" aria-label="Zablokuj akordy gamy eolskiej" aria-pressed="false">Zablokuj</button>
                 </div>
               </div>
-              <div class="piano-chord-buttons" id="piano-aeolian-chord-buttons" role="group" aria-label="Siedem trójdźwięków gamy eolskiej"></div>
+              <div class="piano-chord-buttons" id="piano-aeolian-chord-buttons" role="group" aria-label="Akordy gamy eolskiej" hidden></div>
             </div>
             <div class="piano-card-footer"><span>Zakres: C3–B5</span><span>Klawisz aktualizuje odblokowane skale</span></div>
           </section>
