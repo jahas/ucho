@@ -24,7 +24,7 @@ Następnie otwórz <http://localhost:4173>. Dźwięk uruchamia się po naciśni�
 - **Dźwięki** — trzy poziomy: gama C-dur, dźwięk C jako punkt odniesienia i rozpoznawany dźwięk; pojedynczy dźwięk z C-dur lub pojedynczy dźwięk z pełnej skali chromatycznej.
 - **Gamy** — rozpoznawanie gam durowych w tonacjach C, F, B, G, D i A. B jest tu używane w notacji międzynarodowej i odpowiada polskiemu H.
 
-Każda sesja ma 10 pytań. Dźwięk można odtwarzać wielokrotnie; po odpowiedzi aplikacja pokazuje informację zwrotną i aktualizuje wynik.
+Sesja trwa do ręcznego wybrania „Nowa sesja”. Aplikacja na bieżąco zlicza zadane pytania, poprawne odpowiedzi i trafność; dźwięk można odtwarzać wielokrotnie.
 
 ## Testy
 

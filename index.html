@@ -94,7 +94,6 @@
             <output class="playback-speed-value" id="playback-speed-value" for="playback-speed">1,00×</output>
           </label>
           <div class="topbar-actions">
-            <span class="focus-status"><span></span> Twoja przestrzeń do skupienia</span>
             <button class="new-session-button" id="new-session-button" type="button">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 8A6.4 6.4 0 0 0 5.1 5.5L3.7 7" /><path d="M3.7 3.7V7h3.4M3.8 12a6.4 6.4 0 0 0 11.1 2.5l1.4-1.5" /><path d="M16.3 16.3V13h-3.4" /></svg>
               Nowa sesja
@@ -103,20 +102,6 @@
         </header>
 
         <div id="quiz-view">
-          <section class="welcome-row" aria-labelledby="welcome-title">
-            <div class="welcome-copy">
-              <p class="eyebrow"><span class="eyebrow-line"></span> SŁUCHAJ · ROZPOZNAWAJ · ROZWIJAJ SIĘ</p>
-              <h1 id="welcome-title">Muzyka zaczyna się<br />od <em>uważnego słuchania.</em></h1>
-              <p class="welcome-description">Krótkie ćwiczenia, które pomogą Ci lepiej rozumieć dźwięki.<br class="desktop-break" /> Wybierz kategorię i sprawdź, co dziś usłyszysz.</p>
-            </div>
-            <div class="session-progress-card">
-              <div class="progress-card-top"><span>POSTĘP SESJI</span><span class="progress-session-label">DZISIEJSZA PRAKTYKA</span></div>
-              <div class="progress-numbers"><strong id="progress-count">0</strong><span>/ 10</span><span class="progress-checkmark" aria-hidden="true">✳</span></div>
-              <div class="progress-track" role="progressbar" aria-label="Postęp sesji" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 z 10 ćwiczeń"><span id="progress-fill"></span></div>
-              <p id="progress-caption">Każda odpowiedź przybliża Cię do celu.</p>
-            </div>
-          </section>
-
           <div class="training-layout">
             <section class="exercise-card" aria-labelledby="question-title">
               <div class="exercise-card-header">
@@ -179,10 +164,10 @@
             <aside class="session-aside" aria-label="Podsumowanie sesji">
               <section class="score-card">
                 <div class="aside-card-heading"><span>WYNIK SESJI</span><span class="score-icon" aria-hidden="true">↗</span></div>
-                <div class="score-value"><strong id="score-value">0</strong><span>pkt</span></div>
+                <div class="score-value"><strong id="score-value">0</strong><span>poprawnych</span></div>
                 <p class="score-caption" id="score-caption">Jeszcze nie padła żadna odpowiedź.</p>
                 <div class="score-divider"></div>
-                <div class="score-stat"><span>Poprawne odpowiedzi</span><strong id="correct-stat">0</strong></div>
+                <div class="score-stat"><span>Zadane pytania</span><strong id="asked-stat">0</strong></div>
                 <div class="score-stat"><span>Seria trafień</span><strong><span id="streak-stat">0</span><span class="streak-flame" aria-hidden="true">↗</span></strong></div>
               </section>
 

@@ -16,7 +16,6 @@ import {
 import * as Tone from 'tone';
 
 const APP_BASE_URL = import.meta.env.BASE_URL;
-const SESSION_LENGTH = 10;
 const LETTERS = ['A', 'B', 'C', 'D'];
 const WHITE_PITCH_CLASSES = new Set([0, 2, 4, 5, 7, 9, 11]);
 const TRIAD_QUALITY_LABELS = {
@@ -31,11 +30,11 @@ const state = {
   intervalMode: 'ascending',
   noteMode: 'easy',
   exercise: null,
+  asked: 0,
   answered: 0,
   correct: 0,
   streak: 0,
   isAnswered: false,
-  isComplete: false,
   cabinetEnabled: true,
   pianoRootMidi: 60,
   pianoScaleRoots: { ionian: null, aeolian: null },
@@ -74,12 +73,9 @@ const elements = {
   answerGrid: document.querySelector('#answer-grid'),
   feedback: document.querySelector('#feedback'),
   continueButton: document.querySelector('#continue-button'),
-  progressCount: document.querySelector('#progress-count'),
-  progressFill: document.querySelector('#progress-fill'),
-  progressCaption: document.querySelector('#progress-caption'),
   scoreValue: document.querySelector('#score-value'),
   scoreCaption: document.querySelector('#score-caption'),
-  correctStat: document.querySelector('#correct-stat'),
+  askedStat: document.querySelector('#asked-stat'),
   streakStat: document.querySelector('#streak-stat'),
 };
 
@@ -403,13 +399,13 @@ function renderExercise() {
     }),
     seenQuestions,
   );
+  state.asked += 1;
   state.isAnswered = false;
-  state.isComplete = false;
   elements.intervalModes.hidden = state.category !== 'intervals';
   elements.noteModes.hidden = state.category !== 'note-recognition';
 
   elements.categoryBadge.textContent = category.badge;
-  elements.questionCounter.textContent = `ĆWICZENIE ${String(state.answered + 1).padStart(2, '0')}`;
+  elements.questionCounter.textContent = `ĆWICZENIE ${String(state.asked).padStart(2, '0')}`;
   elements.questionTitle.textContent = state.exercise.title;
   elements.questionInstruction.textContent = state.exercise.instruction;
   elements.audioDescription.textContent = state.exercise.audioDescription;
@@ -452,18 +448,8 @@ function renderExercise() {
 
 function updateStats() {
   const percentage = state.answered === 0 ? 0 : Math.round((state.correct / state.answered) * 100);
-  elements.progressCount.textContent = String(state.answered);
-  elements.progressFill.style.width = `${(state.answered / SESSION_LENGTH) * 100}%`;
-  const progressTrack = document.querySelector('.progress-track');
-  progressTrack.setAttribute('aria-valuenow', String(state.answered));
-  progressTrack.setAttribute('aria-valuetext', `${state.answered} z ${SESSION_LENGTH} ćwiczeń`);
-  elements.progressCaption.textContent = state.answered === SESSION_LENGTH
-    ? 'Świetna robota — cel sesji osiągnięty!'
-    : state.answered > 0
-      ? `Do końca sesji zostało ${SESSION_LENGTH - state.answered} ${state.answered === SESSION_LENGTH - 1 ? 'ćwiczenie' : 'ćwiczeń'}.`
-      : 'Każda odpowiedź przybliża Cię do celu.';
   elements.scoreValue.textContent = String(state.correct);
-  elements.correctStat.textContent = `${state.correct}/${state.answered}`;
+  elements.askedStat.textContent = String(state.asked);
   elements.streakStat.textContent = String(state.streak);
   elements.scoreCaption.textContent = state.answered === 0
     ? 'Jeszcze nie padła żadna odpowiedź.'
@@ -504,11 +490,6 @@ function submitAnswer(answerId) {
     elements.feedback.classList.add('is-incorrect');
   }
 
-  state.isComplete = state.answered >= SESSION_LENGTH;
-  if (state.isComplete) {
-    elements.feedback.textContent += ` Ukończono sesję: ${state.correct}/${SESSION_LENGTH} poprawnych odpowiedzi.`;
-    elements.continueButton.querySelector('span').textContent = 'Nowa sesja';
-  }
   elements.feedback.hidden = false;
   elements.continueButton.hidden = false;
   updateStats();
@@ -626,6 +607,7 @@ async function playExercise() {
 }
 
 function startNewSession() {
+  state.asked = 0;
   state.answered = 0;
   state.correct = 0;
   state.streak = 0;
@@ -654,12 +636,6 @@ document.querySelectorAll('.nav-item').forEach((button) => {
     }
 
     state.category = button.dataset.category;
-    if (state.isComplete) {
-      state.answered = 0;
-      state.correct = 0;
-      state.streak = 0;
-      seenQuestions.clear();
-    }
     renderExercise();
   });
 });
@@ -708,8 +684,7 @@ elements.pianoVolume.addEventListener('input', () => {
 elements.playbackSpeed.addEventListener('input', updatePlaybackSpeed);
 elements.playButton.addEventListener('click', playExercise);
 elements.continueButton.addEventListener('click', () => {
-  if (state.isComplete) startNewSession();
-  else renderExercise();
+  renderExercise();
 });
 elements.newSessionButton.addEventListener('click', startNewSession);
 document.addEventListener('keydown', (event) => {
