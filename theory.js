@@ -17,6 +17,16 @@ export const CATEGORIES = [
 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
 const AEOLIAN_SCALE = [0, 2, 3, 5, 7, 8, 10, 12];
+const MIXOLYDIAN_SCALE = [0, 2, 4, 5, 7, 9, 10, 12];
+const PROGRESSION_SCALES = {
+  ionian: MAJOR_SCALE,
+  aeolian: AEOLIAN_SCALE,
+  mixolydian: MIXOLYDIAN_SCALE,
+};
+const PROGRESSION_CHORD_INTERVALS = {
+  major: [0, 4, 7],
+  dominant7: [0, 4, 7, 10],
+};
 const IONIAN_TRIADS = [
   { degree: 'I', quality: 'major' },
   { degree: 'ii', quality: 'minor' },
@@ -74,15 +84,75 @@ const MODE_SPELLINGS = {
   },
 };
 
-const PROGRESSIONS = [
+export const PROGRESSIONS = [
   { id: 'one-four-five', label: 'I – IV – V', degrees: [0, 3, 4] },
   { id: 'one-five-four', label: 'I – V – IV', degrees: [0, 4, 3] },
   { id: 'six-four-one', label: 'vi – IV – I', degrees: [5, 3, 0] },
   { id: 'two-five-one', label: 'ii – V – I', degrees: [1, 4, 0] },
+  { id: 'one-six-two-five', label: 'I – vi – ii – V', degrees: [0, 5, 1, 4] },
+  { id: 'one-four-two-five', label: 'I – IV – ii – V', degrees: [0, 3, 1, 4] },
   { id: 'one-five-six-four', label: 'I – V – vi – IV', degrees: [0, 4, 5, 3] },
   { id: 'one-six-four-five', label: 'I – vi – IV – V', degrees: [0, 5, 3, 4] },
   { id: 'one-four-five-one', label: 'I – IV – V – I', degrees: [0, 3, 4, 0] },
   { id: 'six-four-one-five', label: 'vi – IV – I – V', degrees: [5, 3, 0, 4] },
+  { id: 'pachelbel-fragment', label: 'I – V – vi – iii – IV', degrees: [0, 4, 5, 2, 3] },
+  { id: 'one-six-two-five-one', label: 'I – vi – ii – V – I', degrees: [0, 5, 1, 4, 0] },
+  { id: 'one-four-five-four-one', label: 'I – IV – V – IV – I', degrees: [0, 3, 4, 3, 0] },
+  {
+    id: 'minor-one-six-three-seven',
+    label: 'i – VI – III – VII',
+    mode: 'aeolian',
+    degrees: [0, 5, 2, 6],
+  },
+  {
+    id: 'minor-one-seven-six-five',
+    label: 'i – VII – VI – V',
+    mode: 'aeolian',
+    degrees: [0, 6, 5, 4],
+    qualityOverrides: { 3: 'major' },
+  },
+  {
+    id: 'one-flat-seven-four',
+    label: 'I – ♭VII – IV',
+    mode: 'mixolydian',
+    degrees: [0, 6, 3],
+  },
+  {
+    id: 'one-flat-seven-four-flat-seven',
+    label: 'I – ♭VII – IV – ♭VII',
+    mode: 'mixolydian',
+    degrees: [0, 6, 3, 6],
+  },
+  {
+    id: 'one-flat-seven-four-flat-seven-four',
+    label: 'I – ♭VII – IV – ♭VII – IV',
+    mode: 'mixolydian',
+    degrees: [0, 6, 3, 6, 3],
+  },
+  {
+    id: 'twelve-bar-blues',
+    label: 'I7 – I7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – V7',
+    degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4],
+    chordQuality: 'dominant7',
+  },
+  {
+    id: 'twelve-bar-blues-quick-change',
+    label: 'I7 – IV7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – V7',
+    degrees: [0, 3, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4],
+    chordQuality: 'dominant7',
+  },
+  {
+    id: 'twelve-bar-blues-tonic-ending',
+    label: 'I7 – I7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – I7',
+    degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 0],
+    chordQuality: 'dominant7',
+  },
+  {
+    id: 'twelve-bar-blues-quick-change-tonic-ending',
+    label: 'I7 – IV7 – I7 – I7 – IV7 – IV7 – I7 – I7 – V7 – IV7 – I7 – I7',
+    degrees: [0, 3, 0, 0, 3, 3, 0, 0, 4, 3, 0, 0],
+    chordQuality: 'dominant7',
+  },
 ];
 
 function getModeSpelling(mode) {
@@ -183,6 +253,22 @@ function chordForDegree(tonicMidi, degree, scale = MAJOR_SCALE) {
     const octave = Math.floor(scaleStep / 7);
     return tonicMidi + scale[scaleStep % 7] + 12 * octave;
   });
+}
+
+function chordForProgression(tonicMidi, progression, position) {
+  const degree = progression.degrees[position];
+  const scale = PROGRESSION_SCALES[progression.mode ?? 'ionian'];
+  if (!scale) throw new TypeError(`Unsupported progression mode: ${progression.mode}`);
+
+  const quality = progression.qualityOverrides?.[position] ?? progression.chordQuality;
+  if (!quality) return chordForDegree(tonicMidi, degree, scale);
+
+  const intervals = PROGRESSION_CHORD_INTERVALS[quality];
+  if (!intervals) throw new TypeError(`Unsupported progression chord quality: ${quality}`);
+
+  const octave = Math.floor(degree / 7);
+  const rootMidi = tonicMidi + scale[degree % 7] + 12 * octave;
+  return intervals.map((interval) => rootMidi + interval);
 }
 
 export function createTriadNotes(rootMidi, quality) {
@@ -350,18 +436,25 @@ function createProgressionExercise(random) {
   const progression = pick(PROGRESSIONS, random);
   const sameLengthProgressions = PROGRESSIONS.filter(
     (candidate) => candidate.degrees.length === progression.degrees.length,
-  );
+  ).map(({ id, label }) => ({ id, label }));
   const tonicMidi = 48 + key.semitones;
   const correct = { id: progression.id, label: progression.label };
+  const audioDescription = progression.chordQuality === 'dominant7'
+    ? `Dwunastotaktowy blues w tonacji ${key.label}-dur`
+    : progression.mode === 'aeolian'
+      ? `Progresja w tonacji ${key.label}-moll`
+      : progression.mode === 'mixolydian'
+        ? `Progresja w skali ${key.label} miksolidyjskiej`
+        : `Progresja w tonacji ${key.label}-dur`;
 
   return {
     category: 'progressions',
     title: 'Którą progresję akordów słyszysz?',
     instruction: 'Posłuchaj przykładu i wybierz właściwą kolejność.',
-    audioDescription: `Progresja w tonacji ${key.label}-dur`,
+    audioDescription,
     audio: {
-      events: progression.degrees.map((degree) => ({
-        notes: chordForDegree(tonicMidi, degree),
+      events: progression.degrees.map((_, position) => ({
+        notes: chordForProgression(tonicMidi, progression, position),
         duration: 0.62,
         gap: 0.11,
       })),

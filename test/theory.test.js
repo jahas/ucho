@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   CATEGORIES,
   KEYS,
+  PROGRESSIONS,
   createAeolianTriads,
   createExercise,
   createIonianTriads,
@@ -243,10 +244,10 @@ test('note-recognition examples leave more time to hear each note', () => {
   assert.ok(hard.audio.events[0].duration >= 1.1);
 });
 
-test('progressions contain triads and chord questions play the notes before the full chord', () => {
+test('progressions use playable triads or dominant sevenths and chord questions play notes before the full chord', () => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const progression = createExercise('progressions');
-    assert.ok(progression.audio.events.every((event) => event.notes.length === 3));
+    assert.ok(progression.audio.events.every((event) => [3, 4].includes(event.notes.length)));
 
     const chord = createExercise('chords');
     assert.equal(chord.options.length, 2);
@@ -265,29 +266,65 @@ test('progressions contain triads and chord questions play the notes before the 
   }
 });
 
-test('progression answer choices have the same chord count as the played progression', () => {
-  const randomForProgression = (selection) => {
+test('every catalogued progression is playable and has four same-length answer choices', () => {
+  const createExerciseForProgression = (index) => {
     let call = 0;
-    const firstValues = [0, selection];
-    return () => firstValues[call++] ?? 0.5;
+    const progressionSelection = (index + 0.25) / PROGRESSIONS.length;
+    return createExercise('progressions', () => {
+      call += 1;
+      if (call === 1) return 0;
+      if (call === 2) return progressionSelection;
+      return 0.5;
+    });
   };
-  const exercises = [
-    createExercise('progressions', randomForProgression(0)),
-    createExercise('progressions', randomForProgression(0.5)),
-  ];
 
-  assert.deepEqual(exercises.map((exercise) => exercise.audio.events.length), [3, 4]);
-  for (const exercise of exercises) {
-    const playedChordCount = exercise.audio.events.length;
+  const exercises = PROGRESSIONS.map((progression, index) => {
+    const exercise = createExerciseForProgression(index);
+    const expectedChordSize = progression.chordQuality === 'dominant7' ? 4 : 3;
+
+    assert.equal(exercise.correct.id, progression.id);
+    assert.equal(exercise.audio.events.length, progression.degrees.length);
+    assert.ok(exercise.audio.events.every((event) => event.notes.length === expectedChordSize));
+    assert.ok(exercise.audio.events.every((event) => (
+      event.notes.every((note, noteIndex) => noteIndex === 0 || event.notes[noteIndex - 1] < note)
+    )));
     assert.equal(exercise.options.length, 4);
+    assert.equal(new Set(exercise.options.map((option) => option.id)).size, 4);
 
     for (const option of exercise.options) {
-      const answerChordCount = option.label.split(' – ').length;
       assert.equal(
-        answerChordCount,
-        playedChordCount,
-        `Expected ${option.label} to have ${playedChordCount} chords`,
+        option.label.split(' – ').length,
+        exercise.audio.events.length,
+        `Expected ${option.label} to have ${exercise.audio.events.length} chords`,
       );
     }
-  }
+    return exercise;
+  });
+
+  const byId = new Map(exercises.map((exercise) => [exercise.correct.id, exercise]));
+  assert.equal(PROGRESSIONS.length, 22);
+  assert.deepEqual(
+    byId.get('pachelbel-fragment').audio.events.map((event) => event.notes),
+    [[48, 52, 55], [55, 59, 62], [57, 60, 64], [52, 55, 59], [53, 57, 60]],
+  );
+  assert.deepEqual(
+    byId.get('minor-one-six-three-seven').audio.events.map((event) => event.notes),
+    [[48, 51, 55], [56, 60, 63], [51, 55, 58], [58, 62, 65]],
+  );
+  assert.deepEqual(
+    byId.get('minor-one-seven-six-five').audio.events.map((event) => event.notes),
+    [[48, 51, 55], [58, 62, 65], [56, 60, 63], [55, 59, 62]],
+  );
+  assert.deepEqual(
+    byId.get('one-flat-seven-four').audio.events.map((event) => event.notes),
+    [[48, 52, 55], [58, 62, 65], [53, 57, 60]],
+  );
+  assert.deepEqual(
+    byId.get('twelve-bar-blues').audio.events.map((event) => event.notes),
+    [
+      [48, 52, 55, 58], [48, 52, 55, 58], [48, 52, 55, 58], [48, 52, 55, 58],
+      [53, 57, 60, 63], [53, 57, 60, 63], [48, 52, 55, 58], [48, 52, 55, 58],
+      [55, 59, 62, 65], [53, 57, 60, 63], [48, 52, 55, 58], [55, 59, 62, 65],
+    ],
+  );
 });
