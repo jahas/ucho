@@ -9,7 +9,9 @@ import {
 } from './theory.js';
 import {
   createPianoSampleUrls,
+  pianoPolishNoteName,
   pianoToneNoteName,
+  polishNoteSpelling,
   PIANO_SAMPLE_MAX_MIDI,
   PIANO_SAMPLE_MIN_MIDI,
 } from './piano-samples.js';
@@ -233,9 +235,9 @@ function renderWorkspace() {
 function updatePianoChordLabels() {
   const ionianRootMidi = state.pianoScaleRoots.ionian ?? state.pianoRootMidi;
   const aeolianRootMidi = state.pianoScaleRoots.aeolian ?? state.pianoRootMidi;
-  elements.pianoRootLabel.textContent = pianoToneNoteName(state.pianoRootMidi);
-  elements.pianoScaleLabel.textContent = `Gama jońska ${modeTonicName(ionianRootMidi, 'ionian')}-dur`;
-  elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${modeTonicName(aeolianRootMidi, 'aeolian')}-moll`;
+  elements.pianoRootLabel.textContent = pianoPolishNoteName(state.pianoRootMidi);
+  elements.pianoScaleLabel.textContent = `Gama jońska ${polishNoteSpelling(modeTonicName(ionianRootMidi, 'ionian'))}-dur`;
+  elements.pianoAeolianScaleLabel.textContent = `Gama eolska ${polishNoteSpelling(modeTonicName(aeolianRootMidi, 'aeolian'))}-moll`;
   updatePianoChordButtons(
     elements.pianoChordButtons,
     state.pianoChordsEnabled.ionian,
@@ -314,7 +316,7 @@ function renderPianoChordRegister(triads, rootMidi, mode, registerLabel) {
   buttons.setAttribute('role', 'group');
   buttons.setAttribute('aria-label', `Akordy: ${registerLabel.toLowerCase()}`);
   buttons.append(...triads.map((triad) => {
-    const noteNames = triad.notes.map((midi) => spellDiatonicModeNote(rootMidi, midi, mode));
+    const noteNames = triad.notes.map((midi) => polishNoteSpelling(spellDiatonicModeNote(rootMidi, midi, mode)));
     const chordRootName = noteNames[0];
     const suffix = TRIAD_QUALITY_SUFFIXES[triad.quality];
     const button = document.createElement('button');
@@ -351,7 +353,7 @@ function createPianoKeyboard() {
   let whiteKeysBefore = 0;
 
   for (let midi = PIANO_SAMPLE_MIN_MIDI; midi <= PIANO_SAMPLE_MAX_MIDI; midi += 1) {
-    const noteName = pianoToneNoteName(midi);
+    const noteName = pianoPolishNoteName(midi);
     const isWhite = WHITE_PITCH_CLASSES.has(midi % 12);
     const key = document.createElement('button');
     key.className = `piano-key ${isWhite ? 'piano-key-white' : 'piano-key-black'}`;
@@ -412,6 +414,7 @@ function bindPianoSoundTrigger(button, midiNotes, fallbackDuration, onActivate =
 function playPianoNotes(midiNotes, fallbackDuration) {
   const generation = instrumentPlaybackGeneration;
   const noteNames = midiNotes.map(pianoToneNoteName);
+  const displayNoteNames = midiNotes.map(pianoPolishNoteName);
 
   // Start/resume the AudioContext inside the user gesture, but do not wait for
   // the promise before scheduling a ready sample.
@@ -464,7 +467,7 @@ function playPianoNotes(midiNotes, fallbackDuration) {
       instrumentSynthTimers.add(timer);
     }
 
-    elements.pianoStatus.textContent = `${playbackNotice}Grasz: ${noteNames.join(' · ')}.`;
+    elements.pianoStatus.textContent = `${playbackNotice}Grasz: ${displayNoteNames.join(' · ')}.`;
   };
 
   if (pianoSampler) {
@@ -497,9 +500,9 @@ function renderExercise() {
 
   elements.categoryBadge.textContent = category.badge;
   elements.questionCounter.textContent = `ĆWICZENIE ${String(state.asked).padStart(2, '0')}`;
-  elements.questionTitle.textContent = state.exercise.title;
-  elements.questionInstruction.textContent = state.exercise.instruction;
-  elements.audioDescription.textContent = state.exercise.audioDescription;
+  elements.questionTitle.textContent = polishNoteSpelling(state.exercise.title);
+  elements.questionInstruction.textContent = polishNoteSpelling(state.exercise.instruction);
+  elements.audioDescription.textContent = polishNoteSpelling(state.exercise.audioDescription);
   elements.audioStatus.textContent = 'Możesz odsłuchiwać ponownie';
   elements.feedback.hidden = true;
   elements.feedback.classList.remove('is-incorrect');
@@ -513,7 +516,7 @@ function renderExercise() {
     button.className = 'answer-option';
     button.type = 'button';
     button.dataset.answer = option.id;
-    button.setAttribute('aria-label', `${LETTERS[index]}. ${option.label}`);
+    button.setAttribute('aria-label', `${LETTERS[index]}. ${polishNoteSpelling(option.label)}`);
     button.setAttribute('aria-keyshortcuts', LETTERS[index]);
 
     const letter = document.createElement('span');
@@ -522,7 +525,7 @@ function renderExercise() {
     letter.textContent = LETTERS[index];
 
     const label = document.createElement('span');
-    label.textContent = option.label;
+    label.textContent = polishNoteSpelling(option.label);
     button.append(letter, label);
     button.addEventListener('click', () => submitAnswer(option.id));
     elements.answerGrid.append(button);
@@ -549,10 +552,10 @@ function updateStats() {
 }
 
 function getAnswerExplanation(exercise) {
-  if (exercise.category !== 'chords') return exercise.explanation;
+  if (exercise.category !== 'chords') return polishNoteSpelling(exercise.explanation);
 
-  const playedNotes = exercise.spelledNotes.join(' · ');
-  return `${exercise.explanation} Zagrane dźwięki: ${playedNotes}.`;
+  const playedNotes = exercise.spelledNotes.map(polishNoteSpelling).join(' · ');
+  return polishNoteSpelling(`${exercise.explanation} Zagrane dźwięki: ${playedNotes}.`);
 }
 
 function submitAnswer(answerId) {

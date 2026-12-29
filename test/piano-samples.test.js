@@ -6,8 +6,10 @@ import {
   PIANO_SAMPLE_MAX_MIDI,
   PIANO_SAMPLE_MIN_MIDI,
   createPianoSampleUrls,
+  pianoPolishNoteName,
   pianoSampleFilename,
   pianoToneNoteName,
+  polishNoteSpelling,
 } from '../piano-samples.js';
 import { CATEGORIES, createExercise } from '../theory.js';
 
@@ -24,6 +26,10 @@ test('piano sample map covers the complete exercise range with correct octave la
   assert.equal(pianoToneNoteName(61), 'C#4');
   assert.equal(pianoToneNoteName(83), 'B5');
   assert.equal(pianoToneNoteName(90), 'F#6');
+  assert.equal(pianoPolishNoteName(70), 'B4');
+  assert.equal(pianoPolishNoteName(71), 'H4');
+  assert.equal(pianoPolishNoteName(83), 'H5');
+  assert.equal(polishNoteSpelling('B♭4, B4, Bb3, B-dur, A♯4'), 'B4, H4, B3, H-dur, B4');
   assert.equal(new Set(Object.values(urls)).size, Object.keys(urls).length);
 });
 
