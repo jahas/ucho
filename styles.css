@@ -218,7 +218,10 @@ h1 em { color: var(--green); font-weight: 500; }
 .scale-lock-button:hover { border-color: #bdcbb9; }
 .scale-lock-button.is-locked { border-color: #cbd9c6; background: #edf3e9; color: #486b4e; }
 .scale-lock-button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.piano-chord-buttons { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.piano-chord-registers { display: grid; gap: 16px; margin-top: 12px; }
+.piano-chord-register { display: grid; gap: 7px; }
+.piano-chord-register-label { color: #788875; font-size: 12px; font-weight: 700; }
+.piano-chord-buttons { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .piano-chord-button { display: grid; min-width: 0; gap: 5px; padding: 9px 8px; border: 1px solid #d9e4d5; border-radius: 7px; background: #edf3e9; color: #45664b; cursor: pointer; text-align: left; transition: transform .16s, border-color .16s, background .16s; }
 .piano-chord-button:hover { transform: translateY(-1px); border-color: #9bb398; background: #e5eee1; }
 .piano-chord-button:active { transform: translateY(0); }

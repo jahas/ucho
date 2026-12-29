@@ -190,14 +190,14 @@ function updatePianoChordLabels() {
   updatePianoChordButtons(
     elements.pianoChordButtons,
     state.pianoChordsEnabled.ionian,
-    () => createIonianTriads(ionianRootMidi),
+    createIonianTriads,
     ionianRootMidi,
     'ionian',
   );
   updatePianoChordButtons(
     elements.pianoAeolianChordButtons,
     state.pianoChordsEnabled.aeolian,
-    () => createAeolianTriads(aeolianRootMidi),
+    createAeolianTriads,
     aeolianRootMidi,
     'aeolian',
   );
@@ -221,7 +221,14 @@ function updatePianoChordButtons(container, enabled, createTriads, rootMidi, mod
   }
 
   container.hidden = false;
-  renderPianoChordButtons(container, createTriads(), rootMidi, mode);
+  renderPianoChordButtons(
+    container,
+    createTriads(rootMidi),
+    createTriads(rootMidi - 12),
+    rootMidi,
+    rootMidi - 12,
+    mode,
+  );
 }
 
 function updatePianoScaleLockButtons() {
@@ -238,8 +245,26 @@ function updatePianoScaleLockButtons() {
   });
 }
 
-function renderPianoChordButtons(container, triads, rootMidi, mode) {
-  container.replaceChildren(...triads.map((triad) => {
+function renderPianoChordButtons(container, selectedOctaveTriads, lowerOctaveTriads, rootMidi, lowerRootMidi, mode) {
+  container.replaceChildren(
+    renderPianoChordRegister(selectedOctaveTriads, rootMidi, mode, 'Wybrana oktawa'),
+    renderPianoChordRegister(lowerOctaveTriads, lowerRootMidi, mode, 'Oktawę niżej'),
+  );
+}
+
+function renderPianoChordRegister(triads, rootMidi, mode, registerLabel) {
+  const register = document.createElement('div');
+  register.className = 'piano-chord-register';
+
+  const heading = document.createElement('span');
+  heading.className = 'piano-chord-register-label';
+  heading.textContent = registerLabel;
+
+  const buttons = document.createElement('div');
+  buttons.className = 'piano-chord-buttons';
+  buttons.setAttribute('role', 'group');
+  buttons.setAttribute('aria-label', `Akordy: ${registerLabel.toLowerCase()}`);
+  buttons.append(...triads.map((triad) => {
     const noteNames = triad.notes.map((midi) => spellDiatonicModeNote(rootMidi, midi, mode));
     const chordRootName = noteNames[0];
     const suffix = TRIAD_QUALITY_SUFFIXES[triad.quality];
@@ -249,7 +274,7 @@ function renderPianoChordButtons(container, triads, rootMidi, mode) {
     button.dataset.quality = triad.quality;
     button.setAttribute(
       'aria-label',
-      `Zagraj ${triad.degree}, akord ${chordRootName} ${suffix}: ${noteNames.join(', ')}`,
+      `Zagraj ${triad.degree}, akord ${chordRootName} ${suffix}, ${registerLabel.toLowerCase()}: ${noteNames.join(', ')}`,
     );
 
     const degree = document.createElement('span');
@@ -263,6 +288,8 @@ function renderPianoChordButtons(container, triads, rootMidi, mode) {
     button.addEventListener('click', () => playPianoNotes(triad.notes, 1.05));
     return button;
   }));
+  register.append(heading, buttons);
+  return register;
 }
 
 function createPianoKeyboard() {

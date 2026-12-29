@@ -69,6 +69,24 @@ test('creates the seven Aeolian triads, including the diminished supertonic', ()
   assert.deepEqual(createAeolianTriads(69)[0].notes, [69, 72, 76]);
 });
 
+test('creates separate mode triads one octave lower with the same degrees and qualities', () => {
+  for (const createTriads of [createIonianTriads, createAeolianTriads]) {
+    for (const upperRoot of [60, 48]) {
+      const upperOctave = createTriads(upperRoot);
+      const lowerOctave = createTriads(upperRoot - 12);
+
+      assert.deepEqual(
+        lowerOctave.map(({ degree, quality, notes }) => ({
+          degree,
+          quality,
+          notes: notes.map((midi) => midi + 12),
+        })),
+        upperOctave,
+      );
+    }
+  }
+});
+
 test('spells diatonic triads with note names that match their scale degrees', () => {
   const fMajorSupertonic = createIonianTriads(65)[1].notes;
   const cAeolianMediant = createAeolianTriads(60)[2].notes;
