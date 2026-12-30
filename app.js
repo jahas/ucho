@@ -7,6 +7,7 @@ import {
   modeTonicName,
   spellDiatonicModeNote,
 } from './theory.js';
+import { answerFeedbackText } from './answer-feedback.js';
 import {
   createPianoSampleUrls,
   pianoPolishNoteName,
@@ -551,20 +552,13 @@ function updateStats() {
     : `Trafność: ${percentage}% · odpowiedzi: ${state.answered}`;
 }
 
-function getAnswerExplanation(exercise) {
-  if (exercise.category !== 'chords') return polishNoteSpelling(exercise.explanation);
-
-  const playedNotes = exercise.spelledNotes.map(polishNoteSpelling).join(' · ');
-  return polishNoteSpelling(`${exercise.explanation} Zagrane dźwięki: ${playedNotes}.`);
-}
-
 function submitAnswer(answerId) {
   if (state.isAnswered) return;
   playbackGeneration += 1;
   state.isAnswered = true;
   state.answered += 1;
   const isCorrect = answerId === state.exercise.correct.id;
-  const explanation = getAnswerExplanation(state.exercise);
+  const explanation = answerFeedbackText(state.exercise);
   const buttons = [...elements.answerGrid.querySelectorAll('.answer-option')];
 
   buttons.forEach((button) => {
