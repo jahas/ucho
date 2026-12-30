@@ -183,6 +183,7 @@ h1 em { color: var(--green); font-weight: 500; }
 .category-results-heading h2 { margin: 0; color: #454940; font-family: Manrope, 'Avenir Next', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.35px; }
 .category-chart-card { min-width: 0; padding: 12px 10px; border: 1px solid #e9e7e0; border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
 .category-chart-list { display: grid; gap: 8px; }
+.category-chart-empty { margin: 0; color: #92938a; font-size: 11px; line-height: 1.5; }
 .category-chart-category { display: grid; gap: 5px; padding-bottom: 8px; border-bottom: 1px solid #f0efe9; }
 .category-chart-category:last-child { padding-bottom: 0; border-bottom: 0; }
 .category-chart-label { display: flex; min-width: 0; align-items: center; gap: 6px; color: #73766c; font-size: 11px; line-height: 1.25; }

@@ -17,6 +17,10 @@ export function categoryAccuracyPercent({ answered, correct }) {
   return answered === 0 ? null : Math.round((correct / answered) * 100);
 }
 
+export function categoriesWithAnswers(categories, results) {
+  return categories.filter(({ id }) => results[id]?.answered > 0);
+}
+
 export function loadCategoryResultsFromCookie(categories, cookieString) {
   const emptyResults = createCategoryResults(categories);
   const prefix = `${CATEGORY_RESULTS_COOKIE_NAME}=`;

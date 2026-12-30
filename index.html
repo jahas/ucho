@@ -178,11 +178,12 @@
                   <h2 id="category-results-title">Wyniki kategorii</h2>
                 </div>
                 <div class="category-chart-card">
-                  <div class="category-chart-legend" aria-label="Legenda wykresu">
+                  <div class="category-chart-legend" id="category-chart-legend" aria-label="Legenda wykresu" hidden>
                     <span><i class="category-legend-swatch is-total" aria-hidden="true"></i>Wszystkie odpowiedzi</span>
                     <span><i class="category-legend-swatch is-correct" aria-hidden="true"></i>Poprawne</span>
                   </div>
-                  <div class="category-chart-list" id="category-results-chart" role="list" aria-label="Skuteczność i liczba odpowiedzi według kategorii"></div>
+                  <p class="category-chart-empty" id="category-results-empty" aria-live="polite">Po udzieleniu odpowiedzi pojawią się tu wyniki kategorii.</p>
+                  <div class="category-chart-list" id="category-results-chart" role="list" aria-label="Skuteczność i liczba odpowiedzi według kategorii" hidden></div>
                 </div>
               </section>
 

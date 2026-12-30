@@ -10,6 +10,7 @@ import {
 import { answerFeedbackText } from './answer-feedback.js';
 import {
   categoryAccuracyPercent,
+  categoriesWithAnswers,
   clearCategoryResultsCookie,
   createCategoryResults,
   loadCategoryResultsFromCookie,
@@ -83,7 +84,9 @@ const elements = {
   answerGrid: document.querySelector('#answer-grid'),
   feedback: document.querySelector('#feedback'),
   continueButton: document.querySelector('#continue-button'),
+  categoryChartLegend: document.querySelector('#category-chart-legend'),
   categoryResultsChart: document.querySelector('#category-results-chart'),
+  categoryResultsEmpty: document.querySelector('#category-results-empty'),
 };
 
 let activeSynths = [];
@@ -619,12 +622,17 @@ function createCategoryChartRow(category, result, maxAnswered) {
 }
 
 function renderCategoryCharts() {
+  const categories = categoriesWithAnswers(CATEGORIES, state.categoryResults);
+  const hasResults = categories.length > 0;
   const maxAnswered = Math.max(
     1,
-    ...CATEGORIES.map((category) => state.categoryResults[category.id].answered),
+    ...categories.map((category) => state.categoryResults[category.id].answered),
   );
 
-  elements.categoryResultsChart.replaceChildren(...CATEGORIES.map((category) => (
+  elements.categoryChartLegend.hidden = !hasResults;
+  elements.categoryResultsChart.hidden = !hasResults;
+  elements.categoryResultsEmpty.hidden = hasResults;
+  elements.categoryResultsChart.replaceChildren(...categories.map((category) => (
     createCategoryChartRow(category, state.categoryResults[category.id], maxAnswered)
   )));
 }

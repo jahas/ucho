@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   categoryAccuracyPercent,
+  categoriesWithAnswers,
   CATEGORY_RESULTS_COOKIE_MAX_AGE,
   CATEGORY_RESULTS_COOKIE_NAME,
   clearCategoryResultsCookie,
@@ -32,6 +33,18 @@ test('rounds category accuracy to a whole percentage', () => {
   assert.equal(categoryAccuracyPercent({ answered: 3, correct: 2 }), 67);
   assert.equal(categoryAccuracyPercent({ answered: 4, correct: 0 }), 0);
   assert.equal(categoryAccuracyPercent({ answered: 4, correct: 4 }), 100);
+});
+
+test('shows only categories with at least one submitted answer, including all-wrong results', () => {
+  const categories = [{ id: 'chords' }, { id: 'scales' }, { id: 'intervals' }];
+  const results = createCategoryResults(categories);
+  results.chords = { answered: 2, correct: 0 };
+  results.intervals = { answered: 1, correct: 1 };
+
+  assert.deepEqual(
+    categoriesWithAnswers(categories, results).map(({ id }) => id),
+    ['chords', 'intervals'],
+  );
 });
 
 test('rejects answers for a category that is not being tracked', () => {
