@@ -172,13 +172,18 @@
             </section>
 
             <aside class="session-aside" aria-label="Podsumowanie sesji">
-              <section class="score-card">
-                <div class="aside-card-heading"><span>WYNIK SESJI</span><span class="score-icon" aria-hidden="true">↗</span></div>
-                <div class="score-value"><strong id="score-value">0</strong><span>poprawnych</span></div>
-                <p class="score-caption" id="score-caption">Jeszcze nie padła żadna odpowiedź.</p>
-                <div class="score-divider"></div>
-                <div class="score-stat"><span>Zadane pytania</span><strong id="asked-stat">0</strong></div>
-                <div class="score-stat"><span>Seria trafień</span><strong><span id="streak-stat">0</span><span class="streak-flame" aria-hidden="true">↗</span></strong></div>
+              <section class="category-results" aria-labelledby="category-results-title">
+                <div class="category-results-heading">
+                  <span class="eyebrow"><span class="eyebrow-line"></span> ANALIZA SESJI</span>
+                  <h2 id="category-results-title">Wyniki kategorii</h2>
+                </div>
+                <div class="category-chart-card">
+                  <div class="category-chart-legend" aria-label="Legenda wykresu">
+                    <span><i class="category-legend-swatch is-total" aria-hidden="true"></i>Wszystkie odpowiedzi</span>
+                    <span><i class="category-legend-swatch is-correct" aria-hidden="true"></i>Poprawne</span>
+                  </div>
+                  <div class="category-chart-list" id="category-results-chart" role="list" aria-label="Skuteczność i liczba odpowiedzi według kategorii"></div>
+                </div>
               </section>
 
               <section class="practice-card">

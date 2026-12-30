@@ -9,6 +9,14 @@ import {
 } from './theory.js';
 import { answerFeedbackText } from './answer-feedback.js';
 import {
+  categoryAccuracyPercent,
+  clearCategoryResultsCookie,
+  createCategoryResults,
+  loadCategoryResultsFromCookie,
+  recordCategoryAnswer,
+  saveCategoryResultsToCookie,
+} from './session-results.js';
+import {
   createPianoSampleUrls,
   pianoPolishNoteName,
   pianoToneNoteName,
@@ -34,9 +42,7 @@ const state = {
   noteMode: 'easy',
   exercise: null,
   asked: 0,
-  answered: 0,
-  correct: 0,
-  streak: 0,
+  categoryResults: loadCategoryResultsFromCookie(CATEGORIES, document.cookie),
   isAnswered: false,
   cabinetEnabled: true,
   pianoRootMidi: 60,
@@ -77,10 +83,7 @@ const elements = {
   answerGrid: document.querySelector('#answer-grid'),
   feedback: document.querySelector('#feedback'),
   continueButton: document.querySelector('#continue-button'),
-  scoreValue: document.querySelector('#score-value'),
-  scoreCaption: document.querySelector('#score-caption'),
-  askedStat: document.querySelector('#asked-stat'),
-  streakStat: document.querySelector('#streak-stat'),
+  categoryResultsChart: document.querySelector('#category-results-chart'),
 };
 
 let activeSynths = [];
@@ -539,25 +542,100 @@ function renderExercise() {
   document.querySelectorAll('[data-note-mode]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.noteMode === state.noteMode));
   });
-  updateStats();
+  renderCategoryCharts();
 }
 
-function updateStats() {
-  const percentage = state.answered === 0 ? 0 : Math.round((state.correct / state.answered) * 100);
-  elements.scoreValue.textContent = String(state.correct);
-  elements.askedStat.textContent = String(state.asked);
-  elements.streakStat.textContent = String(state.streak);
-  elements.scoreCaption.textContent = state.answered === 0
-    ? 'Jeszcze nie padła żadna odpowiedź.'
-    : `Trafność: ${percentage}% · odpowiedzi: ${state.answered}`;
+function categoryChartLabel(category) {
+  const label = document.createElement('div');
+  label.className = 'category-chart-label';
+
+  const sourceIcon = elements.navButtons
+    .find((button) => button.dataset.category === category.id)
+    ?.querySelector('.nav-icon svg');
+  if (sourceIcon) {
+    const icon = sourceIcon.cloneNode(true);
+    icon.setAttribute('aria-hidden', 'true');
+    label.append(icon);
+  }
+
+  const name = document.createElement('span');
+  name.textContent = category.label;
+  label.append(name);
+  return label;
+}
+
+function createCategoryMetricRow(labelText, valueText, fills) {
+  const row = document.createElement('div');
+  row.className = 'category-chart-metric';
+
+  const label = document.createElement('span');
+  label.className = 'category-chart-metric-label';
+  label.textContent = labelText;
+
+  const track = document.createElement('span');
+  track.className = 'category-chart-track';
+  track.setAttribute('aria-hidden', 'true');
+  fills.forEach(({ className, width }) => {
+    const fill = document.createElement('span');
+    fill.className = className;
+    fill.style.width = `${width}%`;
+    track.append(fill);
+  });
+
+  const value = document.createElement('strong');
+  value.className = 'category-chart-value';
+  value.textContent = valueText;
+  row.append(label, track, value);
+  return row;
+}
+
+function createCategoryChartRow(category, result, maxAnswered) {
+  const group = document.createElement('div');
+  group.className = 'category-chart-category';
+  group.setAttribute('role', 'listitem');
+
+  const accuracy = categoryAccuracyPercent(result);
+  group.setAttribute(
+    'aria-label',
+    accuracy === null
+      ? `${category.label}: brak odpowiedzi; 0 poprawnych z 0 udzielonych.`
+      : `${category.label}: skuteczność ${accuracy} procent; ${result.correct} poprawnych z ${result.answered} udzielonych.`,
+  );
+  group.append(categoryChartLabel(category));
+  group.append(createCategoryMetricRow(
+    'Skuteczność',
+    accuracy === null ? '—' : `${accuracy}%`,
+    [{ className: 'category-chart-fill', width: accuracy ?? 0 }],
+  ));
+  group.append(createCategoryMetricRow(
+    'Odpowiedzi',
+    `${result.correct} / ${result.answered}`,
+    [
+      { className: 'category-chart-fill category-chart-total', width: (result.answered / maxAnswered) * 100 },
+      { className: 'category-chart-fill category-chart-correct', width: (result.correct / maxAnswered) * 100 },
+    ],
+  ));
+  return group;
+}
+
+function renderCategoryCharts() {
+  const maxAnswered = Math.max(
+    1,
+    ...CATEGORIES.map((category) => state.categoryResults[category.id].answered),
+  );
+
+  elements.categoryResultsChart.replaceChildren(...CATEGORIES.map((category) => (
+    createCategoryChartRow(category, state.categoryResults[category.id], maxAnswered)
+  )));
 }
 
 function submitAnswer(answerId) {
   if (state.isAnswered) return;
   playbackGeneration += 1;
   state.isAnswered = true;
-  state.answered += 1;
   const isCorrect = answerId === state.exercise.correct.id;
+  recordCategoryAnswer(state.categoryResults, state.exercise.category, isCorrect);
+  saveCategoryResultsToCookie(state.categoryResults);
   const explanation = answerFeedbackText(state.exercise);
   const buttons = [...elements.answerGrid.querySelectorAll('.answer-option')];
 
@@ -569,19 +647,16 @@ function submitAnswer(answerId) {
   });
 
   if (isCorrect) {
-    state.correct += 1;
-    state.streak += 1;
     elements.feedback.textContent = `Dobrze! ${explanation}`;
     elements.feedback.classList.remove('is-incorrect');
   } else {
-    state.streak = 0;
     elements.feedback.textContent = `Jeszcze nie tym razem. ${explanation}`;
     elements.feedback.classList.add('is-incorrect');
   }
 
   elements.feedback.hidden = false;
   elements.continueButton.hidden = false;
-  updateStats();
+  renderCategoryCharts();
 }
 
 function stopPlayback() {
@@ -695,9 +770,8 @@ async function playExercise() {
 
 function startNewSession() {
   state.asked = 0;
-  state.answered = 0;
-  state.correct = 0;
-  state.streak = 0;
+  clearCategoryResultsCookie();
+  state.categoryResults = createCategoryResults(CATEGORIES);
   seenQuestions.clear();
   renderExercise();
 }

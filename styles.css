@@ -97,7 +97,7 @@ h1 { margin-bottom: 12px; font-family: Manrope, 'Avenir Next', sans-serif; font-
 h1 em { color: var(--green); font-weight: 500; }
 
 .training-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: start; gap: 21px; margin-top: 25px; }
-.exercise-card, .score-card, .practice-card { border: 1px solid #e9e7e0; border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
+.exercise-card, .practice-card { border: 1px solid #e9e7e0; border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
 .exercise-card { min-width: 0; padding: 24px 25px 17px; }
 .exercise-card-header { display: flex; align-items: center; justify-content: space-between; }
 .exercise-labels { display: flex; align-items: center; gap: 10px; }
@@ -166,17 +166,6 @@ h1 em { color: var(--green); font-weight: 500; }
 .continue-button svg { width: 14px; height: 14px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
 
 .session-aside { display: grid; gap: 13px; }
-.score-card { padding: 18px 17px 14px; }
-.aside-card-heading { display: flex; align-items: center; justify-content: space-between; color: #85877e; font-size: 12px; font-weight: 700; letter-spacing: .8px; }
-.score-icon { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 5px; background: #edf2e9; color: #5e805e; font-size: 12px; }
-.score-value { display: flex; align-items: baseline; gap: 5px; margin-top: 12px; }
-.score-value strong { font-family: Manrope, sans-serif; font-size: 48px; font-weight: 600; letter-spacing: -1.3px; line-height: 1; }
-.score-value span { color: #92938a; font-size: 15px; }
-.score-caption { min-height: 25px; margin: 7px 0 13px; color: #98998f; font-size: 12px; line-height: 1.5; }
-.score-divider { height: 1px; margin-bottom: 11px; background: #eeede7; }
-.score-stat { display: flex; align-items: center; justify-content: space-between; margin: 9px 0; color: #81837a; font-size: 12px; }
-.score-stat strong { color: #53574e; font-size: 13.5px; font-weight: 700; }
-.streak-flame { margin-left: 4px; color: var(--coral); }
 .practice-card { position: relative; min-height: 201px; padding: 18px 17px 15px; overflow: hidden; background: #edf1e9; }
 .practice-icon { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #d7e0d2; border-radius: 7px; color: #66836a; }
 .practice-icon svg { width: 16px; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-width: 1.15; }
@@ -187,6 +176,29 @@ h1 em { color: var(--green); font-weight: 500; }
 .notation-note { margin: 0 2px; color: #92938a; font-size: 12px; line-height: 1.55; }
 .notation-note > span { margin-right: 4px; color: #789078; }
 .notation-note strong { color: #666a61; }
+
+.category-results { min-width: 0; }
+.category-results-heading { margin-bottom: 10px; }
+.category-results-heading .eyebrow { margin-bottom: 7px; }
+.category-results-heading h2 { margin: 0; color: #454940; font-family: Manrope, 'Avenir Next', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.35px; }
+.category-chart-card { min-width: 0; padding: 12px 10px; border: 1px solid #e9e7e0; border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
+.category-chart-list { display: grid; gap: 8px; }
+.category-chart-category { display: grid; gap: 5px; padding-bottom: 8px; border-bottom: 1px solid #f0efe9; }
+.category-chart-category:last-child { padding-bottom: 0; border-bottom: 0; }
+.category-chart-label { display: flex; min-width: 0; align-items: center; gap: 6px; color: #73766c; font-size: 11px; line-height: 1.25; }
+.category-chart-label > span { min-width: 0; overflow-wrap: anywhere; }
+.category-chart-label svg { width: 15px; height: 15px; flex: 0 0 15px; fill: none; stroke: #778a73; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+.category-chart-metric { display: grid; grid-template-columns: 66px minmax(0, 1fr) 44px; align-items: center; gap: 6px; min-height: 17px; }
+.category-chart-metric-label { color: #92938a; font-size: 9.5px; line-height: 1.2; }
+.category-chart-track { position: relative; display: block; height: 7px; overflow: hidden; border-radius: 999px; background: #f0f1ec; }
+.category-chart-fill { position: absolute; inset: 0 auto 0 0; display: block; border-radius: inherit; background: #719174; transition: width .22s ease; }
+.category-chart-total { background: #dfe5dc; }
+.category-chart-correct { background: #719174; }
+.category-chart-value { color: #565a50; font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.category-chart-legend { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 9px; color: #888a81; font-size: 9px; }
+.category-chart-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.category-legend-swatch { width: 8px; height: 8px; border-radius: 50%; background: #dfe5dc; }
+.category-legend-swatch.is-correct { background: #719174; }
 
 .page-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-top: 22px; color: #a0a197; font-size: 12px; }
 .page-footer > span:last-child { font-size: 10.5px; font-weight: 700; letter-spacing: .8px; }
@@ -308,11 +320,14 @@ h1 em { color: var(--green); font-weight: 500; }
   .waveform i:nth-child(n+13) { display: none; }
   .answer-option { min-height: 42px; font-size: 13.5px; }
   .session-aside { grid-template-columns: 1fr 1fr; align-items: stretch; gap: 10px; }
-  .score-card, .practice-card { padding: 14px 12px; }
+  .practice-card { padding: 14px 12px; }
   .practice-card { min-height: 205px; }
   .practice-card h3 { font-size: 21px; }
   .practice-card > p:last-of-type { font-size: 10.5px; }
   .notation-note { grid-column: 1 / -1; }
+  .category-results, .practice-card { grid-column: 1 / -1; }
+  .category-chart-card { padding: 14px 12px; }
+  .category-chart-metric { grid-template-columns: 74px minmax(0, 1fr) 48px; gap: 8px; }
   .page-footer { padding-top: 17px; font-size: 10.5px; }
   .page-footer > span:last-child { font-size: 9px; }
   .piano-workspace { padding-top: 24px; }
