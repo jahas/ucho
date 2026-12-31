@@ -397,6 +397,7 @@ test('youtube progression catalog has 40 unique popular-song clips mapped to kno
     assert.ok(ids.has(clip.progressionId), `Unknown progression: ${clip.progressionId}`);
     assert.match(clip.videoId, /^[A-Za-z0-9_-]{6,}$/);
     assert.ok(Number.isInteger(clip.startSeconds) && clip.startSeconds >= 0);
+    assert.match(clip.section, /^(intro|zwrotka|refren|bridge|outro)([ /].*)?$/i);
     const songKey = `${clip.song.toLowerCase()}|${clip.artist.toLowerCase()}`;
     assert.ok(!seenSongs.has(songKey), `Duplicate song: ${songKey}`);
     assert.ok(!seenVideos.has(clip.videoId), `Duplicate video: ${clip.videoId}`);

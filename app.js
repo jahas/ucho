@@ -501,7 +501,8 @@ function getCategory(categoryId) {
 
 function youtubeSourceLabel(exercise) {
   if (!exercise?.youtube) return '';
-  return `${exercise.youtube.song} — ${exercise.youtube.artist}`;
+  const section = exercise.youtube.section ? ` (${exercise.youtube.section})` : '';
+  return `${exercise.youtube.song} — ${exercise.youtube.artist}${section}`;
 }
 
 function renderExercise() {
@@ -533,7 +534,7 @@ function renderExercise() {
   elements.youtubeFrame.src = isYoutube ? state.exercise.youtube.embedUrl : 'about:blank';
   elements.youtubeFrame.title = isYoutube ? `Fragment: ${youtubeSourceLabel(state.exercise)}` : 'Fragment YouTube';
   elements.youtubeStatus.textContent = isYoutube
-    ? 'Źródło zostanie pokazane po odpowiedzi.'
+    ? `ŹRÓDŁO: ${youtubeSourceLabel(state.exercise)}`
     : '';
   elements.youtubeWatchLink.hidden = true;
   elements.youtubeWatchLink.removeAttribute('href');
@@ -692,7 +693,7 @@ function submitAnswer(answerId) {
     elements.feedback.classList.add('is-incorrect');
   }
   if (state.exercise.youtube) {
-    elements.youtubeStatus.textContent = `Źródło: ${youtubeSourceLabel(state.exercise)}.`;
+    elements.youtubeStatus.textContent = `ŹRÓDŁO: ${youtubeSourceLabel(state.exercise)}`;
     elements.youtubeWatchLink.href = state.exercise.youtube.watchUrl;
     elements.youtubeWatchLink.hidden = false;
   }
