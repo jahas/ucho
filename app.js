@@ -41,6 +41,7 @@ const state = {
   category: 'progressions',
   intervalMode: 'ascending',
   noteMode: 'easy',
+  progressionMode: 'easy',
   exercise: null,
   asked: 0,
   categoryResults: loadCategoryResultsFromCookie(CATEGORIES, document.cookie),
@@ -77,9 +78,16 @@ const elements = {
   questionInstruction: document.querySelector('#question-instruction'),
   intervalModes: document.querySelector('#interval-modes'),
   noteModes: document.querySelector('#note-modes'),
+  progressionModes: document.querySelector('#progression-modes'),
   audioDescription: document.querySelector('#audio-description'),
   audioStatus: document.querySelector('#audio-status'),
   audioPlayer: document.querySelector('#audio-player'),
+  audioPlayerMain: document.querySelector('#audio-player-main'),
+  audioPlayerControls: document.querySelector('#audio-player-controls'),
+  youtubePlayer: document.querySelector('#youtube-player'),
+  youtubeFrame: document.querySelector('#youtube-frame'),
+  youtubeStatus: document.querySelector('#youtube-status'),
+  youtubeWatchLink: document.querySelector('#youtube-watch-link'),
   playButton: document.querySelector('#play-button'),
   answerGrid: document.querySelector('#answer-grid'),
   feedback: document.querySelector('#feedback'),
@@ -491,26 +499,44 @@ function getCategory(categoryId) {
   return CATEGORIES.find((category) => category.id === categoryId) ?? CATEGORIES[0];
 }
 
+function youtubeSourceLabel(exercise) {
+  if (!exercise?.youtube) return '';
+  return `${exercise.youtube.song} — ${exercise.youtube.artist}`;
+}
+
 function renderExercise() {
   const category = getCategory(state.category);
   state.exercise = createUnseenExercise(
     () => createExercise(state.category, Math.random, {
       intervalMode: state.intervalMode,
       noteMode: state.noteMode,
+      progressionMode: state.progressionMode,
     }),
     seenQuestions,
   );
   state.asked += 1;
   state.isAnswered = false;
+  const isYoutube = state.exercise.progressionMode === 'youtube';
   elements.intervalModes.hidden = state.category !== 'intervals';
   elements.noteModes.hidden = state.category !== 'note-recognition';
+  elements.progressionModes.hidden = state.category !== 'progressions';
 
   elements.categoryBadge.textContent = category.badge;
   elements.questionCounter.textContent = `ĆWICZENIE ${String(state.asked).padStart(2, '0')}`;
   elements.questionTitle.textContent = polishNoteSpelling(state.exercise.title);
   elements.questionInstruction.textContent = polishNoteSpelling(state.exercise.instruction);
   elements.audioDescription.textContent = polishNoteSpelling(state.exercise.audioDescription);
-  elements.audioStatus.textContent = 'Możesz odsłuchiwać ponownie';
+  elements.audioStatus.textContent = isYoutube ? 'Użyj odtwarzacza YouTube' : 'Możesz odsłuchiwać ponownie';
+  elements.audioPlayerMain.hidden = isYoutube;
+  elements.audioPlayerControls.hidden = isYoutube;
+  elements.youtubePlayer.hidden = !isYoutube;
+  elements.youtubeFrame.src = isYoutube ? state.exercise.youtube.embedUrl : 'about:blank';
+  elements.youtubeFrame.title = isYoutube ? `Fragment: ${youtubeSourceLabel(state.exercise)}` : 'Fragment YouTube';
+  elements.youtubeStatus.textContent = isYoutube
+    ? 'Źródło zostanie pokazane po odpowiedzi.'
+    : '';
+  elements.youtubeWatchLink.hidden = true;
+  elements.youtubeWatchLink.removeAttribute('href');
   elements.feedback.hidden = true;
   elements.feedback.classList.remove('is-incorrect');
   elements.continueButton.hidden = true;
@@ -544,6 +570,9 @@ function renderExercise() {
   });
   document.querySelectorAll('[data-note-mode]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.noteMode === state.noteMode));
+  });
+  document.querySelectorAll('[data-progression-mode]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.progressionMode === state.progressionMode));
   });
   renderCategoryCharts();
 }
@@ -654,12 +683,18 @@ function submitAnswer(answerId) {
     else if (!isCorrect) button.classList.add('is-reveal');
   });
 
+  const sourceSuffix = state.exercise.youtube ? ` Źródło: ${youtubeSourceLabel(state.exercise)}.` : '';
   if (isCorrect) {
-    elements.feedback.textContent = `Dobrze! ${explanation}`;
+    elements.feedback.textContent = `Dobrze! ${explanation}${sourceSuffix}`;
     elements.feedback.classList.remove('is-incorrect');
   } else {
-    elements.feedback.textContent = `Jeszcze nie tym razem. ${explanation}`;
+    elements.feedback.textContent = `Jeszcze nie tym razem. ${explanation}${sourceSuffix}`;
     elements.feedback.classList.add('is-incorrect');
+  }
+  if (state.exercise.youtube) {
+    elements.youtubeStatus.textContent = `Źródło: ${youtubeSourceLabel(state.exercise)}.`;
+    elements.youtubeWatchLink.href = state.exercise.youtube.watchUrl;
+    elements.youtubeWatchLink.hidden = false;
   }
 
   elements.feedback.hidden = false;
@@ -682,6 +717,9 @@ function stopPlayback() {
 
 async function playExercise() {
   const exercise = state.exercise;
+  if (!exercise || exercise.progressionMode === 'youtube' || !exercise.audio?.events?.length) {
+    return;
+  }
   const useCabinet = state.cabinetEnabled;
   stopPlayback();
   const generation = playbackGeneration;
@@ -824,6 +862,13 @@ document.querySelectorAll('[data-note-mode]').forEach((button) => {
     renderExercise();
   });
 });
+document.querySelectorAll('[data-progression-mode]').forEach((button) => {
+  button.addEventListener('click', () => {
+    if (button.dataset.progressionMode === state.progressionMode) return;
+    state.progressionMode = button.dataset.progressionMode;
+    renderExercise();
+  });
+});
 document.querySelectorAll('[data-scale-lock]').forEach((button) => {
   button.addEventListener('click', () => {
     const scale = button.dataset.scaleLock;
@@ -848,7 +893,12 @@ elements.continueButton.addEventListener('click', () => {
 elements.newSessionButton.addEventListener('click', startNewSession);
 document.addEventListener('keydown', (event) => {
   const activeElement = document.activeElement;
-  if (state.view === 'quiz' && event.code === 'Space' && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(activeElement?.tagName)) {
+  if (
+    state.view === 'quiz'
+    && event.code === 'Space'
+    && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(activeElement?.tagName)
+    && state.exercise?.progressionMode !== 'youtube'
+  ) {
     event.preventDefault();
     playExercise();
     return;

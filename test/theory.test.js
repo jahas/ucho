@@ -4,6 +4,7 @@ import {
   CATEGORIES,
   KEYS,
   PROGRESSIONS,
+  YOUTUBE_PROGRESSIONS,
   createAeolianTriads,
   createExercise,
   createIonianTriads,
@@ -310,8 +311,10 @@ test('every catalogued progression is playable and has four same-length answer c
     assert.ok(exercise.audio.events.every((event) => (
       event.notes.every((note, noteIndex) => noteIndex === 0 || event.notes[noteIndex - 1] < note)
     )));
-    assert.equal(exercise.options.length, 4);
-    assert.equal(new Set(exercise.options.map((option) => option.id)).size, 4);
+    const sameLengthCount = PROGRESSIONS.filter((candidate) => candidate.degrees.length === progression.degrees.length).length;
+    const expectedOptions = Math.min(4, sameLengthCount);
+    assert.equal(exercise.options.length, expectedOptions);
+    assert.equal(new Set(exercise.options.map((option) => option.id)).size, expectedOptions);
 
     for (const option of exercise.options) {
       assert.equal(
@@ -324,7 +327,7 @@ test('every catalogued progression is playable and has four same-length answer c
   });
 
   const byId = new Map(exercises.map((exercise) => [exercise.correct.id, exercise]));
-  assert.equal(PROGRESSIONS.length, 18);
+  assert.equal(PROGRESSIONS.length, 23);
   assert.deepEqual(
     byId.get('pachelbel-fragment').audio.events.map((event) => event.notes),
     [[48, 52, 55], [55, 59, 62], [57, 60, 64], [52, 55, 59], [53, 57, 60]],
@@ -341,4 +344,65 @@ test('every catalogued progression is playable and has four same-length answer c
     byId.get('one-flat-seven-four').audio.events.map((event) => event.notes),
     [[48, 52, 55], [58, 62, 65], [53, 57, 60]],
   );
+});
+
+test('hard progression exercises keep the same progression choices but spread chords across two octaves', () => {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    const exercise = createExercise('progressions', Math.random, { progressionMode: 'hard' });
+    assert.equal(exercise.progressionMode, 'hard');
+    const expected = PROGRESSIONS.find((p) => p.id === exercise.correct.id);
+    const sameLength = PROGRESSIONS.filter((p) => p.degrees.length === expected.degrees.length).length;
+    assert.equal(exercise.options.length, Math.min(4, sameLength));
+    assert.ok(exercise.options.some((option) => option.id === exercise.correct.id));
+    assert.ok(exercise.audio.events.every((event) => event.notes.length === 3));
+    const notes = exercise.audio.events.flatMap((event) => event.notes);
+    assert.ok(Math.max(...notes) - Math.min(...notes) >= 12);
+    assert.equal(exercise.audio.events.length, expected.degrees.length);
+  }
+});
+
+test('youtube progression exercises use embeddable clip metadata and no Tone events', () => {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const exercise = createExercise('progressions', Math.random, { progressionMode: 'youtube' });
+    const expected = PROGRESSIONS.find((p) => p.id === exercise.correct.id);
+    const sameLength = PROGRESSIONS.filter((p) => p.degrees.length === expected.degrees.length).length;
+    assert.equal(exercise.progressionMode, 'youtube');
+    assert.deepEqual(exercise.audio.events, []);
+    assert.equal(exercise.options.length, Math.min(4, sameLength));
+    assert.ok(exercise.options.some((option) => option.id === exercise.correct.id));
+    assert.match(exercise.youtube.embedUrl, /^https:\/\/www\.youtube-nocookie\.com\/embed\//);
+    assert.ok(Number.isInteger(exercise.youtube.startSeconds));
+    assert.ok(exercise.youtube.startSeconds >= 0);
+    assert.ok(exercise.sourceLabel.includes('—'));
+    assert.ok(YOUTUBE_PROGRESSIONS.some((clip) => clip.videoId === exercise.youtube.videoId && clip.progressionId === exercise.correct.id));
+  }
+});
+
+test('question signature distinguishes youtube progression clips', () => {
+  const a = { category: 'progressions', progressionMode: 'youtube', correct: { id: 'one-five-six-four' }, audio: { events: [] }, youtube: { videoId: 'aaa', startSeconds: 0 } };
+  const b = { category: 'progressions', progressionMode: 'youtube', correct: { id: 'one-five-six-four' }, audio: { events: [] }, youtube: { videoId: 'bbb', startSeconds: 0 } };
+  const seen = new Set();
+  createUnseenExercise(() => a, seen);
+  assert.equal(seen.size, 1);
+  createUnseenExercise(() => b, seen);
+  assert.equal(seen.size, 2);
+});
+
+test('youtube progression catalog has 40 unique popular-song clips mapped to known progressions', () => {
+  assert.equal(YOUTUBE_PROGRESSIONS.length, 40);
+  const ids = new Set(PROGRESSIONS.map((p) => p.id));
+  const seenSongs = new Set();
+  const seenVideos = new Set();
+  for (const clip of YOUTUBE_PROGRESSIONS) {
+    assert.ok(ids.has(clip.progressionId), `Unknown progression: ${clip.progressionId}`);
+    assert.match(clip.videoId, /^[A-Za-z0-9_-]{6,}$/);
+    assert.ok(Number.isInteger(clip.startSeconds) && clip.startSeconds >= 0);
+    const songKey = `${clip.song.toLowerCase()}|${clip.artist.toLowerCase()}`;
+    assert.ok(!seenSongs.has(songKey), `Duplicate song: ${songKey}`);
+    assert.ok(!seenVideos.has(clip.videoId), `Duplicate video: ${clip.videoId}`);
+    seenSongs.add(songKey);
+    seenVideos.add(clip.videoId);
+  }
+  const usedProgressions = new Set(YOUTUBE_PROGRESSIONS.map((c) => c.progressionId));
+  assert.ok(usedProgressions.size >= 10);
 });

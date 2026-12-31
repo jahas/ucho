@@ -97,6 +97,11 @@ export const PROGRESSIONS = [
   { id: 'pachelbel-fragment', label: 'I – V – vi – iii – IV', degrees: [0, 4, 5, 2, 3] },
   { id: 'one-six-two-five-one', label: 'I – vi – ii – V – I', degrees: [0, 5, 1, 4, 0] },
   { id: 'one-four-five-four-one', label: 'I – IV – V – IV – I', degrees: [0, 3, 4, 3, 0] },
+  { id: 'one-three-six-four', label: 'I – iii – vi – IV', degrees: [0, 2, 5, 3] },
+  { id: 'one-four-one-five', label: 'I – IV – I – V', degrees: [0, 3, 0, 4] },
+  { id: 'six-two-five-one', label: 'vi – ii – V – I', degrees: [5, 1, 4, 0] },
+  { id: 'one-five-four-five', label: 'I – V – IV – V', degrees: [0, 4, 3, 4] },
+  { id: 'one-four-six-five', label: 'I – IV – vi – V', degrees: [0, 3, 5, 4] },
   {
     id: 'minor-one-six-three-seven',
     label: 'i – VI – III – VII',
@@ -128,6 +133,49 @@ export const PROGRESSIONS = [
     mode: 'mixolydian',
     degrees: [0, 6, 3, 6, 3],
   },
+];
+
+export const YOUTUBE_PROGRESSIONS = [
+  { id: 'let-it-be-verse', song: 'Let It Be', artist: 'The Beatles', videoId: 'QDYfEBY9NM4', startSeconds: 0, progressionId: 'one-five-six-four' },
+  { id: 'with-or-without-you-intro', song: 'With or Without You', artist: 'U2', videoId: 'ujNeHIo7oTE', startSeconds: 0, progressionId: 'one-five-six-four' },
+  { id: 'dont-stop-believin-intro', song: "Don't Stop Believin'", artist: 'Journey', videoId: '1k8craCGpgs', startSeconds: 17, progressionId: 'one-five-six-four' },
+  { id: 'no-woman-no-cry-chorus', song: 'No Woman, No Cry', artist: 'Bob Marley & The Wailers', videoId: 'IT8XvzIfi4U', startSeconds: 0, progressionId: 'one-five-six-four' },
+  { id: 'someone-like-you-chorus', song: 'Someone Like You', artist: 'Adele', videoId: 'hLQl3WQQoQ0', startSeconds: 73, progressionId: 'one-five-six-four' },
+  { id: 'im-yours-intro', song: "I'm Yours", artist: 'Jason Mraz', videoId: 'EkHTsc9PU2A', startSeconds: 0, progressionId: 'one-five-six-four' },
+  { id: 'let-it-go-chorus', song: 'Let It Go', artist: 'Idina Menzel', videoId: 'L0MK7qz13bU', startSeconds: 70, progressionId: 'one-five-six-four' },
+  { id: 'when-i-come-around-verse', song: 'When I Come Around', artist: 'Green Day', videoId: 'i8dh9gDzmz8', startSeconds: 0, progressionId: 'one-five-six-four' },
+  { id: 'forever-young-chorus', song: 'Forever Young', artist: 'Alphaville', videoId: 't1TcDHrkQYg', startSeconds: 60, progressionId: 'one-five-six-four' },
+  { id: 'take-on-me-chorus', song: 'Take On Me', artist: 'a-ha', videoId: 'djV11Xbc914', startSeconds: 54, progressionId: 'one-five-six-four' },
+  { id: 'demons-chorus', song: 'Demons', artist: 'Imagine Dragons', videoId: 'mWRsgZuwf_8', startSeconds: 58, progressionId: 'one-five-six-four' },
+  { id: 'numb-intro', song: 'Numb', artist: 'Linkin Park', videoId: 'kXYiU_JCYtU', startSeconds: 21, progressionId: 'six-four-one-five' },
+  { id: 'she-will-be-loved-chorus', song: 'She Will Be Loved', artist: 'Maroon 5', videoId: 'nIjVuRTm-dc', startSeconds: 67, progressionId: 'six-four-one-five' },
+  { id: 'let-her-go-chorus', song: 'Let Her Go', artist: 'Passenger', videoId: 'RBumgq5yVrA', startSeconds: 72, progressionId: 'six-four-one-five' },
+  { id: 'complicated-chorus', song: 'Complicated', artist: 'Avril Lavigne', videoId: '5NPBIwQyPWE', startSeconds: 60, progressionId: 'six-four-one-five' },
+  { id: 'grenade-chorus', song: 'Grenade', artist: 'Bruno Mars', videoId: 'SR6iYWJxHqs', startSeconds: 64, progressionId: 'six-four-one-five' },
+  { id: 'run-chorus', song: 'Run', artist: 'Snow Patrol', videoId: 'AOBs8dU4Pb8', startSeconds: 68, progressionId: 'six-four-one-five' },
+  { id: 'apologize-chorus', song: 'Apologize', artist: 'Timbaland ft. OneRepublic', videoId: 'ZSM3w1v-A_Y', startSeconds: 58, progressionId: 'six-four-one-five' },
+  { id: 'hello-chorus', song: 'Hello', artist: 'Adele', videoId: 'YQHsXMglC9A', startSeconds: 72, progressionId: 'six-four-one-five' },
+  { id: 'zombie-chorus', song: 'Zombie', artist: 'The Cranberries', videoId: '6Ejga4kJUts', startSeconds: 48, progressionId: 'six-four-one-five' },
+  { id: 'love-story-chorus', song: 'Love Story', artist: 'Taylor Swift', videoId: '8xg3vE8Ie_E', startSeconds: 55, progressionId: 'six-four-one-five' },
+  { id: 'stand-by-me-verse', song: 'Stand By Me', artist: 'Ben E. King', videoId: 'hwZNL7QVJjE', startSeconds: 0, progressionId: 'one-six-four-five' },
+  { id: 'every-breath-you-take-verse', song: 'Every Breath You Take', artist: 'The Police', videoId: 'OMOGaugKpzs', startSeconds: 0, progressionId: 'one-six-four-five' },
+  { id: 'i-will-always-love-you-chorus', song: 'I Will Always Love You', artist: 'Whitney Houston', videoId: '3JWTaaS7LdU', startSeconds: 180, progressionId: 'one-six-four-five' },
+  { id: 'octopus-garden-verse', song: "Octopus's Garden", artist: 'The Beatles', videoId: 'De1LCQvbqV4', startSeconds: 0, progressionId: 'one-six-four-five' },
+  { id: 'baby-verse', song: 'Baby', artist: 'Justin Bieber', videoId: 'kffacxfA7G4', startSeconds: 15, progressionId: 'one-six-four-five' },
+  { id: 'twist-and-shout-verse', song: 'Twist and Shout', artist: 'The Beatles', videoId: '2RicaUqd9Hg', startSeconds: 0, progressionId: 'one-four-five' },
+  { id: 'la-bamba-verse', song: 'La Bamba', artist: 'Ritchie Valens', videoId: 'Jp6j5HJ-Cok', startSeconds: 0, progressionId: 'one-four-five' },
+  { id: 'wild-thing-verse', song: 'Wild Thing', artist: 'The Troggs', videoId: 'gSWInYFVksg', startSeconds: 0, progressionId: 'one-four-five' },
+  { id: 'louie-louie-verse', song: 'Louie Louie', artist: 'The Kingsmen', videoId: '1RZJ4ESU52U', startSeconds: 0, progressionId: 'one-four-five' },
+  { id: 'sweet-home-alabama-verse', song: 'Sweet Home Alabama', artist: 'Lynyrd Skynyrd', videoId: '-35W_FWCT9Q', startSeconds: 0, progressionId: 'one-flat-seven-four' },
+  { id: 'all-along-the-watchtower-verse', song: 'All Along the Watchtower', artist: 'Jimi Hendrix', videoId: 'TLV4_xaYynY', startSeconds: 0, progressionId: 'one-flat-seven-four' },
+  { id: 'born-this-way-chorus', song: 'Born This Way', artist: 'Lady Gaga', videoId: 'wV1FrqwZyKw', startSeconds: 70, progressionId: 'one-flat-seven-four' },
+  { id: 'umbrella-chorus', song: 'Umbrella', artist: 'Rihanna ft. Jay-Z', videoId: 'CvBfHwUxHIk', startSeconds: 58, progressionId: 'one-four-six-five' },
+  { id: 'all-the-small-things-chorus', song: 'All the Small Things', artist: 'blink-182', videoId: '9Ht5RZpzPqw', startSeconds: 55, progressionId: 'one-five-four-five' },
+  { id: 'africa-chorus', song: 'Africa', artist: 'Toto', videoId: 'FTQbiNvZqaY', startSeconds: 67, progressionId: 'six-two-five-one' },
+  { id: 'hit-the-road-jack-verse', song: 'Hit the Road Jack', artist: 'Ray Charles', videoId: '0rEsVp5tiDQ', startSeconds: 0, progressionId: 'minor-one-seven-six-five' },
+  { id: 'sultans-of-swing-verse', song: 'Sultans of Swing', artist: 'Dire Straits', videoId: 'l5Zpmaz2OKE', startSeconds: 0, progressionId: 'minor-one-seven-six-five' },
+  { id: 'rolling-in-the-deep-chorus', song: 'Rolling in the Deep', artist: 'Adele', videoId: 'rYEDA3JcQqw', startSeconds: 60, progressionId: 'minor-one-seven-six-five' },
+  { id: 'love-the-way-you-lie-chorus', song: 'Love the Way You Lie', artist: 'Eminem ft. Rihanna', videoId: 'uelHwf8o7_U', startSeconds: 65, progressionId: 'minor-one-six-three-seven' },
 ];
 
 function getModeSpelling(mode) {
@@ -244,6 +292,17 @@ function chordForProgression(tonicMidi, progression, position) {
   const octave = Math.floor(degree / 7);
   const rootMidi = tonicMidi + scale[degree % 7] + 12 * octave;
   return intervals.map((interval) => rootMidi + interval);
+}
+
+function clampMidi(note) {
+  return Math.max(24, Math.min(96, note));
+}
+
+function spreadChordAcrossOctaves(notes, position, random) {
+  const offsets = position % 2 === 0 ? [-12, 0, 0] : [0, 0, 12];
+  const rotate = Math.floor(random() * 3);
+  const rotated = offsets.map((_, index) => offsets[(index + rotate) % offsets.length]);
+  return notes.map((note, index) => clampMidi(note + rotated[index])).sort((a, b) => a - b);
 }
 
 export function createTriadNotes(rootMidi, quality) {
@@ -407,7 +466,55 @@ function createNoteRecognitionExercise(random, difficulty = 'easy') {
   };
 }
 
-function createProgressionExercise(random) {
+function youtubeEmbedUrl({ videoId, startSeconds }) {
+  const params = new URLSearchParams({
+    start: String(startSeconds ?? 0),
+    rel: '0',
+    modestbranding: '1',
+    playsinline: '1',
+  });
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+}
+
+function createYoutubeProgressionExercise(random) {
+  const clip = pick(YOUTUBE_PROGRESSIONS, random);
+  const progression = PROGRESSIONS.find((candidate) => candidate.id === clip.progressionId);
+  if (!progression) throw new TypeError(`Unknown progression for YouTube clip: ${clip.progressionId}`);
+  const sameLengthProgressions = PROGRESSIONS.filter(
+    (candidate) => candidate.degrees.length === progression.degrees.length,
+  ).map(({ id, label }) => ({ id, label }));
+  const correct = { id: progression.id, label: progression.label };
+  return {
+    category: 'progressions',
+    progressionMode: 'youtube',
+    title: 'Którą progresję akordów słyszysz?',
+    instruction: 'Odtwórz fragment na YouTube i wybierz progresję, od której się zaczyna.',
+    audioDescription: `Fragment piosenki na YouTube (start od ${clip.startSeconds}s)`,
+    youtube: {
+      videoId: clip.videoId,
+      startSeconds: clip.startSeconds ?? 0,
+      endSeconds: clip.endSeconds,
+      embedUrl: youtubeEmbedUrl(clip),
+      song: clip.song,
+      artist: clip.artist,
+      watchUrl: `https://www.youtube.com/watch?v=${clip.videoId}&t=${clip.startSeconds ?? 0}s`,
+    },
+    sourceLabel: `${clip.song} — ${clip.artist}`,
+    audio: { events: [] },
+    correct,
+    options: answerOptions(correct, sameLengthProgressions, random),
+    explanation: `To progresja ${progression.label}.`,
+  };
+}
+
+function createProgressionExercise(random, options = {}) {
+  const progressionMode = options.progressionMode === 'hard'
+    ? 'hard'
+    : options.progressionMode === 'youtube'
+      ? 'youtube'
+      : 'easy';
+  if (progressionMode === 'youtube') return createYoutubeProgressionExercise(random);
+
   const key = pick(KEYS, random);
   const progression = pick(PROGRESSIONS, random);
   const sameLengthProgressions = PROGRESSIONS.filter(
@@ -423,12 +530,17 @@ function createProgressionExercise(random) {
 
   return {
     category: 'progressions',
+    progressionMode,
     title: 'Którą progresję akordów słyszysz?',
-    instruction: 'Posłuchaj przykładu i wybierz właściwą kolejność.',
-    audioDescription,
+    instruction: progressionMode === 'hard'
+      ? 'Posłuchaj przykładu. Akordy są rozłożone na dwie oktawy — wybierz właściwą kolejność.'
+      : 'Posłuchaj przykładu i wybierz właściwą kolejność.',
+    audioDescription: progressionMode === 'hard' ? `${audioDescription}, dwie oktawy` : audioDescription,
     audio: {
       events: progression.degrees.map((_, position) => ({
-        notes: chordForProgression(tonicMidi, progression, position),
+        notes: progressionMode === 'hard'
+          ? spreadChordAcrossOctaves(chordForProgression(tonicMidi, progression, position), position, random)
+          : chordForProgression(tonicMidi, progression, position),
         duration: 0.62,
         gap: 0.11,
       })),
@@ -475,7 +587,7 @@ export function createExercise(categoryId, random = Math.random, options = {}) {
       return createScaleExercise(random);
     case 'progressions':
     default:
-      return createProgressionExercise(random);
+      return createProgressionExercise(random, options);
   }
 }
 
@@ -485,6 +597,10 @@ function questionSignature(exercise) {
     answer: exercise.correct.id,
     presentation: exercise.presentation ?? null,
     difficulty: exercise.difficulty ?? null,
+    progressionMode: exercise.progressionMode ?? null,
+    youtube: exercise.youtube
+      ? { videoId: exercise.youtube.videoId, startSeconds: exercise.youtube.startSeconds }
+      : null,
     notes: exercise.audio.events.map((event) => event.notes),
   });
 }

@@ -140,6 +140,12 @@ h1 em { color: var(--green); font-weight: 500; }
 .play-button { display: inline-flex; min-height: 31px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--green); color: white; cursor: pointer; font-size: 13.5px; font-weight: 600; transition: background .18s, transform .18s; }
 .play-button:hover { transform: translateY(-1px); background: var(--green-dark); }
 .play-button svg { width: 16px; height: 16px; }
+.youtube-player { display: grid; gap: 10px; }
+.youtube-frame-wrap { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #111; }
+.youtube-frame { width: 100%; height: 100%; border: 0; }
+.youtube-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.youtube-watch-link { color: var(--green-dark); font-size: 12px; font-weight: 600; text-decoration: none; }
+.youtube-watch-link:hover { text-decoration: underline; }
 
 .answer-heading { display: flex; justify-content: space-between; margin: 22px 0 10px; color: #8a8c82; font-size: 12px; font-weight: 700; letter-spacing: .8px; }
 .answer-heading span:last-child { color: #aaa99f; font-weight: 400; letter-spacing: 0; }

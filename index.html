@@ -135,22 +135,39 @@
                   <button class="interval-mode-button" type="button" data-note-mode="hard" aria-pressed="false">Trudny</button>
                 </div>
               </div>
+              <div class="interval-modes progression-modes" id="progression-modes" role="group" aria-label="Poziom progresji" hidden>
+                <span class="interval-modes-label">POZIOM ĆWICZENIA</span>
+                <div class="interval-mode-options">
+                  <button class="interval-mode-button" type="button" data-progression-mode="easy" aria-pressed="true">Łatwy</button>
+                  <button class="interval-mode-button" type="button" data-progression-mode="hard" aria-pressed="false">Trudny</button>
+                  <button class="interval-mode-button" type="button" data-progression-mode="youtube" aria-pressed="false">YT</button>
+                </div>
+              </div>
 
               <div class="audio-player" id="audio-player">
-                <div class="audio-player-main">
+                <div class="audio-player-main" id="audio-player-main">
                   <div class="audio-emblem" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5m4-9v13m4-16v19m4-14v9m4-12v15" /></svg>
                   </div>
                   <div class="audio-description"><span>PRZYKŁAD DŹWIĘKOWY</span><strong id="audio-description">Gotowy do odsłuchu</strong></div>
                   <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 </div>
-                <div class="audio-player-controls">
+                <div class="audio-player-controls" id="audio-player-controls">
                   <span class="audio-hint" id="audio-status" aria-live="polite">Możesz odsłuchiwać ponownie</span>
                   <div class="audio-actions">
                     <button class="play-button" id="play-button" type="button" aria-keyshortcuts="Space">
                       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
                       <span>Odtwórz dźwięk</span>
                     </button>
+                  </div>
+                </div>
+                <div class="youtube-player" id="youtube-player" hidden>
+                  <div class="youtube-frame-wrap">
+                    <iframe id="youtube-frame" class="youtube-frame" title="Fragment YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                  </div>
+                  <div class="youtube-meta">
+                    <span class="audio-hint" id="youtube-status" aria-live="polite">Źródło zostanie pokazane po odpowiedzi.</span>
+                    <a class="youtube-watch-link" id="youtube-watch-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Otwórz na YouTube</a>
                   </div>
                 </div>
               </div>
