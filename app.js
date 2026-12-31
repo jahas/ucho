@@ -88,6 +88,8 @@ const elements = {
   youtubeFrame: document.querySelector('#youtube-frame'),
   youtubeStatus: document.querySelector('#youtube-status'),
   youtubeWatchLink: document.querySelector('#youtube-watch-link'),
+  hintBox: document.querySelector('#progression-hint'),
+  hintButton: document.querySelector('#hint-button'),
   playButton: document.querySelector('#play-button'),
   answerGrid: document.querySelector('#answer-grid'),
   feedback: document.querySelector('#feedback'),
@@ -529,7 +531,8 @@ function renderExercise() {
   elements.audioDescription.textContent = polishNoteSpelling(state.exercise.audioDescription);
   elements.audioStatus.textContent = isYoutube ? 'Użyj odtwarzacza YouTube' : 'Możesz odsłuchiwać ponownie';
   elements.audioPlayerMain.hidden = isYoutube;
-  elements.audioPlayerControls.hidden = isYoutube;
+  elements.audioPlayerControls.hidden = false;
+  elements.playButton.hidden = isYoutube;
   elements.youtubePlayer.hidden = !isYoutube;
   elements.youtubeFrame.src = isYoutube ? state.exercise.youtube.embedUrl : 'about:blank';
   elements.youtubeFrame.title = isYoutube ? `Fragment: ${youtubeSourceLabel(state.exercise)}` : 'Fragment YouTube';
@@ -538,6 +541,12 @@ function renderExercise() {
     : '';
   elements.youtubeWatchLink.hidden = true;
   elements.youtubeWatchLink.removeAttribute('href');
+  const hasHint = state.category === 'progressions' && Boolean(state.exercise.hint?.firstChordDegree);
+  elements.hintBox.hidden = !hasHint;
+  elements.hintButton.hidden = false;
+  elements.hintButton.disabled = false;
+  elements.hintButton.textContent = 'Podpowiedź';
+  elements.hintButton.classList.remove('is-revealed');
   elements.feedback.hidden = true;
   elements.feedback.classList.remove('is-incorrect');
   elements.continueButton.hidden = true;
@@ -665,6 +674,13 @@ function renderCategoryCharts() {
   elements.categoryResultsChart.replaceChildren(...categories.map((category) => (
     createCategoryChartRow(category, state.categoryResults[category.id], maxAnswered)
   )));
+}
+
+function revealHint() {
+  if (state.category !== 'progressions' || !state.exercise?.hint?.firstChordDegree) return;
+  elements.hintButton.textContent = `Pierwszy akord: ${state.exercise.hint.firstChordDegree}`;
+  elements.hintButton.disabled = true;
+  elements.hintButton.classList.add('is-revealed');
 }
 
 function submitAnswer(answerId) {
@@ -888,6 +904,7 @@ document.querySelectorAll('[data-chords-toggle]').forEach((toggle) => {
 elements.masterVolume.addEventListener('input', updateMasterVolume);
 elements.playbackSpeed.addEventListener('input', updatePlaybackSpeed);
 elements.playButton.addEventListener('click', playExercise);
+elements.hintButton.addEventListener('click', revealHint);
 elements.continueButton.addEventListener('click', () => {
   renderExercise();
 });
@@ -926,6 +943,14 @@ document.addEventListener('keydown', (event) => {
           event.preventDefault();
           answerButton.click();
         }
+      }
+      return;
+    }
+
+    if (key === 'H') {
+      if (state.category === 'progressions' && !elements.hintBox.hidden) {
+        event.preventDefault();
+        revealHint();
       }
       return;
     }

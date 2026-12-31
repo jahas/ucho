@@ -155,6 +155,9 @@
                 <div class="audio-player-controls" id="audio-player-controls">
                   <span class="audio-hint" id="audio-status" aria-live="polite">Możesz odsłuchiwać ponownie</span>
                   <div class="audio-actions">
+                    <div class="progression-hint" id="progression-hint" hidden>
+                      <button class="hint-button" id="hint-button" type="button" aria-keyshortcuts="H">Podpowiedź</button>
+                    </div>
                     <button class="play-button" id="play-button" type="button" aria-keyshortcuts="Space">
                       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.2 4.8 8 4.5a.8.8 0 0 1 0 1.4l-8 4.5a.8.8 0 0 1-1.2-.7v-9a.8.8 0 0 1 1.2-.7Z" fill="currentColor" /></svg>
                       <span>Odtwórz dźwięk</span>
@@ -179,6 +182,7 @@
                 <span class="keyboard-shortcuts" role="group" aria-label="Skróty klawiaturowe">
                   <span><kbd class="keyboard-key">SPACE</kbd> odtwórz dźwięk</span>
                   <span><kbd class="keyboard-key">A–D</kbd> odpowiedź</span>
+                  <span><kbd class="keyboard-key">H</kbd> podpowiedź</span>
                   <span><kbd class="keyboard-key">N</kbd> dalej po odpowiedzi</span>
                   <span><kbd class="keyboard-key">1–6</kbd> tryb</span>
                 </span>

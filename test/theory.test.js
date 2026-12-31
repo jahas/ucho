@@ -355,6 +355,7 @@ test('hard progression exercises keep the same progression choices but spread ch
     assert.equal(exercise.options.length, Math.min(4, sameLength));
     assert.ok(exercise.options.some((option) => option.id === exercise.correct.id));
     assert.ok(exercise.audio.events.every((event) => event.notes.length === 3));
+    assert.deepEqual(exercise.hint, { firstChordDegree: expected.label.split(' – ')[0] });
     const notes = exercise.audio.events.flatMap((event) => event.notes);
     assert.ok(Math.max(...notes) - Math.min(...notes) >= 12);
     assert.equal(exercise.audio.events.length, expected.degrees.length);
@@ -375,6 +376,7 @@ test('youtube progression exercises use embeddable clip metadata and no Tone eve
     assert.ok(exercise.youtube.startSeconds >= 0);
     assert.ok(exercise.sourceLabel.includes('—'));
     assert.ok(YOUTUBE_PROGRESSIONS.some((clip) => clip.videoId === exercise.youtube.videoId && clip.progressionId === exercise.correct.id));
+    assert.deepEqual(exercise.hint, { firstChordDegree: expected.label.split(' – ')[0] });
   }
 });
 
@@ -388,8 +390,8 @@ test('question signature distinguishes youtube progression clips', () => {
   assert.equal(seen.size, 2);
 });
 
-test('youtube progression catalog has 40 unique popular-song clips mapped to known progressions', () => {
-  assert.equal(YOUTUBE_PROGRESSIONS.length, 40);
+test('youtube progression catalog has 60 unique popular-song clips mapped to known progressions', () => {
+  assert.equal(YOUTUBE_PROGRESSIONS.length, 60);
   const ids = new Set(PROGRESSIONS.map((p) => p.id));
   const seenSongs = new Set();
   const seenVideos = new Set();

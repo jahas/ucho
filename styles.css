@@ -136,7 +136,7 @@ h1 em { color: var(--green); font-weight: 500; }
 @keyframes wave { to { transform: scaleY(.42); opacity: .62; } }
 .audio-player-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #ebebe5; }
 .audio-hint { min-width: 0; color: #9b9c93; font-size: 12px; }
-.audio-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; }
+.audio-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; flex-wrap: wrap; }
 .play-button { display: inline-flex; min-height: 31px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--green); color: white; cursor: pointer; font-size: 13.5px; font-weight: 600; transition: background .18s, transform .18s; }
 .play-button:hover { transform: translateY(-1px); background: var(--green-dark); }
 .play-button svg { width: 16px; height: 16px; }
@@ -148,6 +148,13 @@ h1 em { color: var(--green); font-weight: 500; }
 .youtube-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .youtube-watch-link { color: var(--green-dark); font-size: 12px; font-weight: 600; text-decoration: none; }
 .youtube-watch-link:hover { text-decoration: underline; }
+
+.progression-hint { display: flex; align-items: center; gap: 10px; }
+.progression-hint[hidden] { display: none !important; }
+.hint-button { padding: 11px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-strong); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.hint-button:hover:not(:disabled) { border-color: var(--green); color: var(--green-dark); }
+.hint-button:disabled { opacity: 0.55; cursor: default; }
+.hint-button.is-revealed { opacity: 1; color: var(--green-dark); border-color: var(--green); background: var(--green-soft); cursor: default; font-size: 15px; font-weight: 800; }
 
 .answer-heading { display: flex; justify-content: space-between; margin: 22px 0 10px; color: #8a8c82; font-size: 12px; font-weight: 700; letter-spacing: .8px; }
 .answer-heading span:last-child { color: #aaa99f; font-weight: 400; letter-spacing: 0; }
